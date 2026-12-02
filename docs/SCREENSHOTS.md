@@ -1,0 +1,23 @@
+# Screenshots
+
+These screens were captured from Roveli 1.0.0 build 2064 on an Android 16 emulator with an isolated demo library. The books and reading activity are demonstration data. See [demo content credits](DEMO_CONTENT_CREDITS.md).
+
+| Library | Series volumes |
+| --- | --- |
+| ![Four imported EPUB titles in On device](screenshots/library.png) | ![The Tidemark Letters volumes in sequence](screenshots/series-volumes.png) |
+
+| Immersive EPUB reader | Book details |
+| --- | --- |
+| ![Original text in the full-screen EPUB reader](screenshots/reader.png) | ![The Glass Tide's author, chapter count and description](screenshots/book-details.png) |
+
+| Statistics | Reading Companion |
+| --- | --- |
+| ![Reading time and activity for the demo session](screenshots/statistics.png) | ![Companion settings for time goals and streak minimum](screenshots/companion-settings.png) |
+
+| Reading history | Series collection |
+| --- | --- |
+| ![Reading history with Continue and saved progress](screenshots/history.png) | ![The Tidemark Letters series collection card](screenshots/series-collection.png) |
+
+| Chapter navigator | Completed volume |
+| --- | --- |
+| ![Three EPUB chapters listed in the chapter sheet](screenshots/chapters.png) | ![The Lantern Coast at chapter three and 100 percent](screenshots/completed.png) |

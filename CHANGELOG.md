@@ -1,0 +1,12 @@
+# Roveli 1.0.0 — preview notes
+
+Roveli brings your personal EPUB and comic library, reader customization and reading insights together in one Android app.
+
+- **Reading:** resume at your saved passage or page, use bookmarks and chapter navigation, and customize EPUB appearance and Line Guide.
+- **Library:** import local books and comics, edit metadata and organize series in reading order.
+- **Insights:** review reading time and activity, and track goals and streaks.
+- **Reading Companion:** choose progress reminders, milestones, recaps and series continuation, with quiet hours, snooze and lock-screen privacy controls.
+
+Public downloads are pending. See the [build guide](docs/BUILDING.md) and [known issues](docs/KNOWN_ISSUES.md) for compatibility and signing details.
+
+The preview uses the same application ID as the internal test APK. Existing test installs cannot update in place across the signing change. Keep the test installation and its data until migration is verified.

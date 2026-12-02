@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="novel_collection">EPUB books</string>
+	<string name="novel_epub_import_option">EPUB / Novel</string>
+	<string name="novel_epub_import_description">Import one or more EPUB books</string>
+	<string name="novel_library">Novel library</string>
+	<string name="novel_import_epub">Import EPUB</string>
+	<string name="novel_export_epub">Export EPUB</string>
+	<string name="novel_backup_result">Imported %1$d local books. Skipped %2$d records.</string>
+	<string name="novel_backup_failed">Could not open this ebook backup. Include your library and downloaded files in the backup.</string>
+	<string name="novel_import_failed">Could not import this EPUB</string>
+	<string name="novel_export_failed">Could not export this EPUB</string>
+	<string name="novel_load_failed">Could not open this chapter</string>
+	<string name="novel_empty_library">Import an EPUB to start reading.</string>
+	<string name="novel_previous">Previous</string>
+	<string name="novel_next">Next</string>
+	<string name="novel_chapters">Chapters</string>
+	<string name="novel_resume">Continue reading</string>
+	<string name="novel_bookmark">Bookmark chapter</string>
+	<string name="novel_remove_bookmark">Remove bookmark</string>
+	<string name="novel_bookmarked_indicator">★ %1$s</string>
+	<string name="novel_reader_settings">Text settings</string>
+	<string name="novel_reading_activity">Novel reading activity</string>
+	<string name="novel_reading_activity_day">%1$s · %2$d min %3$d sec</string>
+	<string name="novel_no_activity">No reading time recorded yet.</string>
+	<string name="novel_time_read">Time read: %1$d min</string>
+	<string name="novel_tts">Read aloud</string>
+	<string name="novel_stop_tts">Stop reading aloud</string>
+	<string name="novel_tts_unavailable">Text-to-speech is unavailable</string>
+	<string name="novel_sleep_timer">Sleep timer</string>
+	<string name="novel_no_timer">Off</string>
+	<string name="novel_timer_minutes">%1$d minutes</string>
+	<string-array name="novel_text_options">
+		<item>Font</item>
+		<item>Font size</item>
+		<item>Line spacing</item>
+		<item>Paragraph spacing</item>
+		<item>Margins</item>
+		<item>Alignment</item>
+		<item>Theme</item>
+		<item>Speech speed</item>
+		<item>Volume keys change chapter</item>
+		<item>Reading footer</item>
+		<item>Brightness</item>
+		<item>Background color</item>
+		<item>Text color</item>
+		<item>Left and right tap zones</item>
+	</string-array>
+    <string name="novel_position">Chapter position</string>
+    <string name="novel_scroll_top">Scroll to top</string>
+    <string name="novel_scroll_bottom">Scroll to bottom</string>
+    <string name="novel_close_chapters">Close chapters</string>
+    <string name="novel_search_book">Search chapter</string>
+    <string name="novel_search_chapter">Search chapter</string>
+    <string name="novel_series">Series</string>
+	<string name="series_search">Search series</string>
+	<string name="series_create">Create series</string>
+	<string name="series_sort">Sort series</string>
+	<string name="series_sort_name">Name</string>
+	<string name="series_sort_count">Book count</string>
+	<string name="series_rename">Rename series</string>
+	<string name="series_delete">Delete series</string>
+	<string name="series_delete_message">Delete %1$s? The books will stay in Local storage.</string>
+	<string name="series_assign">Add or move a book</string>
+	<string name="series_cover">Choose series cover</string>
+	<string name="series_default_cover">Automatic cover</string>
+	<string name="series_edit_volume">Edit volume number</string>
+	<string name="series_move_up">Move up</string>
+	<string name="series_move_down">Move down</string>
+	<string name="series_remove_book">Remove from series</string>
+	<string name="series_open_reader">Open reader</string>
+	<string name="series_manage">Manage series</string>
+	<string name="series_volume">Volume %1$s</string>
+	<string name="series_empty">No series to display</string>
+	<string name="series_invalid_volume">Enter a nonnegative number or leave it blank.</string>
+	<plurals name="series_book_count">
+		<item quantity="one">%d book</item>
+		<item quantity="other">%d books</item>
+	</plurals>
+	<string name="novel_invalid_color">Enter a color as #RRGGBB or leave empty to use the theme.</string>
+	<string name="novel_system_brightness">Use system brightness</string>
+	<string-array name="novel_footer_options">
+		<item>Battery</item>
+		<item>Book progress</item>
+		<item>Clock</item>
+	</string-array>
+	<string name="novel_previous_match">Previous match</string>
+	<string name="novel_next_match">Next match</string>
+	<string name="novel_clear_search">Clear search highlights</string>
+	<string-array name="novel_edge_tap_options">
+		<item>Off</item>
+		<item>Scroll by screen</item>
+		<item>Previous or next chapter</item>
+	</string-array>
+	<string name="series_name">Series name</string>
+	<string name="novel_series_volume">Series volume</string>
+	<string name="novel_series_select">Select an existing series</string>
+</resources>

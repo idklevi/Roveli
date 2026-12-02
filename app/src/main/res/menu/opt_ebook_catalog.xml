@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+	<item
+		android:id="@+id/action_search"
+		android:icon="?actionModeWebSearchDrawable"
+		android:title="@string/search"
+		app:actionViewClass="androidx.appcompat.widget.SearchView"
+		app:showAsAction="ifRoom|collapseActionView" />
+	<item android:id="@+id/action_ebook_language" android:title="@string/ebook_language_filter_title" />
+	<item android:id="@+id/action_ebook_import_list" android:title="@string/ebook_import_download_list" />
+	<item android:id="@+id/action_ebook_sources" android:title="@string/ebook_sources" />
+	<item android:id="@+id/action_ebook_cancel" android:title="@android:string/cancel" />
+	<item android:id="@+id/action_ebook_retry" android:title="@string/retry" />
+</menu>

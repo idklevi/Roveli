@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="reading_companion_templates_goal_minimal">
+        <item>Reading goal</item>
+        <item>Daily goal still open</item>
+    </string-array>
+    <string-array name="reading_companion_templates_goal_encouraging">
+        <item>A little reading goes a long way</item>
+        <item>Ready for another chapter?</item>
+    </string-array>
+    <string-array name="reading_companion_templates_goal_witty">
+        <item>Your books called. They miss you.</item>
+        <item>Ten minutes beats another scroll.</item>
+        <item>Your fictional problems await.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_goal_roast">
+        <item>The backlog is winning.</item>
+        <item>Your TBR pile isn\'t going to read itself.</item>
+        <item>Get your ass up and read.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_inactivity_minimal">
+        <item>A book is ready when you are</item>
+        <item>A story is waiting</item>
+    </string-array>
+    <string-array name="reading_companion_templates_inactivity_encouraging">
+        <item>Your stories are waiting</item>
+        <item>Pick up where you left off</item>
+    </string-array>
+    <string-array name="reading_companion_templates_inactivity_witty">
+        <item>Those pages aren\'t turning themselves.</item>
+        <item>One more chapter won\'t hurt.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_inactivity_roast">
+        <item>Another day of collecting books instead of reading them.</item>
+        <item>Finish the damn book.</item>
+        <item>Your reading streak called. It misses you.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_continue_minimal">
+        <item>Continue reading</item>
+        <item>Pick up your story</item>
+    </string-array>
+    <string-array name="reading_companion_templates_continue_encouraging">
+        <item>Your next chapter is waiting</item>
+        <item>A few more pages await</item>
+    </string-array>
+    <string-array name="reading_companion_templates_continue_witty">
+        <item>Don\'t abandon the plot now.</item>
+        <item>Your fictional problems await.</item>
+        <item>One more chapter won\'t hurt.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_continue_roast">
+        <item>Finish the damn book.</item>
+        <item>You\'ve come this far. Don\'t abandon the plot now.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_near_completion_minimal">
+        <item>Nearly there: {title}</item>
+        <item>Almost finished: {title}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_near_completion_encouraging">
+        <item>The finish line is close for {title}</item>
+        <item>A little more and {title} is yours</item>
+    </string-array>
+    <string-array name="reading_companion_templates_near_completion_witty">
+        <item>{title} is almost ready for its ending.</item>
+        <item>The finish line is teasing {title}.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_near_completion_roast">
+        <item>{title} is {percent}% done. Finish the damn book.</item>
+        <item>You are {percent}% through {title}. Close it out.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_backlog_minimal">
+        <item>{unread} unread titles and {unfinished} unfinished</item>
+        <item>Reading list: {unread} unread, {unfinished} in progress</item>
+    </string-array>
+    <string-array name="reading_companion_templates_backlog_encouraging">
+        <item>One title at a time: {unread} unread, {unfinished} unfinished</item>
+        <item>You can start with any of {unread} unread titles</item>
+    </string-array>
+    <string-array name="reading_companion_templates_backlog_witty">
+        <item>Your backlog has a backlog: {unread} unread and {unfinished} unfinished</item>
+        <item>Your TBR pile is becoming a structural hazard.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_backlog_roast">
+        <item>{unread} unread and {unfinished} unfinished. The backlog is winning.</item>
+        <item>Another day of collecting books instead of reading them.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_achievement_minimal">
+        <item>Reading achievement</item>
+        <item>Progress worth celebrating</item>
+    </string-array>
+    <string-array name="reading_companion_templates_achievement_encouraging">
+        <item>Look how far you’ve read</item>
+        <item>Another reading goal reached</item>
+    </string-array>
+    <string-array name="reading_companion_templates_achievement_witty">
+        <item>You\'re halfway through {title}. Don\'t abandon the plot now.</item>
+        <item>Achievement unlocked: {achievement}. The pages fear you.</item>
+        <item>Look at you, making progress on {title}.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_achievement_roast">
+        <item>You made it to {percent}%. Finish the damn book.</item>
+        <item>Goal demolished. Try not to make it your whole personality.</item>
+        <item>The pages are impressed. Don\'t let it go to your head.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_daily_goal_minimal">
+        <item>Daily reading goal</item>
+        <item>Daily goal complete</item>
+    </string-array>
+    <string-array name="reading_companion_templates_daily_goal_encouraging">
+        <item>Daily goal reached — nicely done</item>
+        <item>{achievement}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_daily_goal_witty">
+        <item>Daily goal complete. The pages survived.</item>
+        <item>Today\'s reading quota: conquered.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_daily_goal_roast">
+        <item>You hit your daily goal. Don\'t get smug.</item>
+        <item>Daily goal crushed. Act surprised.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_goal_minimal">
+        <item>Weekly reading goal</item>
+        <item>Weekly goal complete</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_goal_encouraging">
+        <item>A strong reading week</item>
+        <item>{achievement}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_goal_witty">
+        <item>Your week had a plot twist: you read.</item>
+        <item>Seven days. Several pages. A fine plot.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_goal_roast">
+        <item>Weekly goal crushed. Update your personality accordingly.</item>
+        <item>You read all week. Who are you?</item>
+    </string-array>
+    <string-array name="reading_companion_templates_monthly_goal_minimal">
+        <item>Monthly book goal</item>
+        <item>Monthly goal complete</item>
+    </string-array>
+    <string-array name="reading_companion_templates_monthly_goal_encouraging">
+        <item>Another month, another goal reached</item>
+        <item>{achievement}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_monthly_goal_witty">
+        <item>Your book stack is down one. Allegedly.</item>
+        <item>A month, a goal, a finished story.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_monthly_goal_roast">
+        <item>Monthly goal done. The backlog noticed.</item>
+        <item>You finished a book. The backlog is shook.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_streak_minimal">
+        <item>Reading streak</item>
+        <item>Reading streak extended</item>
+    </string-array>
+    <string-array name="reading_companion_templates_streak_encouraging">
+        <item>Your reading habit is taking root</item>
+        <item>{achievement}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_streak_witty">
+        <item>Consistency? Didn\'t see that coming.</item>
+        <item>A streak with a good story behind it.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_streak_roast">
+        <item>You showed up again. Annoyingly impressive.</item>
+        <item>Still reading? Fine, that\'s impressive.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_milestone_minimal">
+        <item>{percent}% read</item>
+        <item>Reading milestone: {percent}%</item>
+    </string-array>
+    <string-array name="reading_companion_templates_milestone_encouraging">
+        <item>Look how far you’ve read: {percent}%</item>
+        <item>{achievement}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_milestone_witty">
+        <item>{percent}% through {title}. The plot thickens.</item>
+        <item>{percent}% read. The story is still cooking.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_milestone_roast">
+        <item>{percent}% done with {title}. Finish the damn book.</item>
+        <item>{percent}% of {title}. Stop celebrating and finish it.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_book_completed_minimal">
+        <item>Book completed</item>
+        <item>Finished reading</item>
+    </string-array>
+    <string-array name="reading_companion_templates_book_completed_encouraging">
+        <item>You finished {title}. Well done!</item>
+        <item>{achievement}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_book_completed_witty">
+        <item>The end. You actually got there.</item>
+        <item>Plot resolved. You made it.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_book_completed_roast">
+        <item>You finished {title}. Miracles happen.</item>
+        <item>One less book on the pile. Don\'t celebrate too long.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_recap_minimal">
+        <item>Your week in reading</item>
+        <item>Weekly reading recap</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_recap_encouraging">
+        <item>Look what you read this week</item>
+        <item>Your reading week, at a glance</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_recap_witty">
+        <item>A week well spent with stories</item>
+        <item>The week, according to your pages</item>
+    </string-array>
+    <string-array name="reading_companion_templates_weekly_recap_roast">
+        <item>Your reading receipts are in</item>
+        <item>Let\'s review your literary alibi</item>
+    </string-array>
+    <string-array name="reading_companion_templates_series_continuation_minimal">
+        <item>Next in {series}: {title}</item>
+        <item>Up next: {title}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_series_continuation_encouraging">
+        <item>Keep your series going: {title} is ready</item>
+        <item>Next up in {series}: {title}</item>
+    </string-array>
+    <string-array name="reading_companion_templates_series_continuation_witty">
+        <item>One more volume. You know you want to.</item>
+        <item>Your next series installment is waiting.</item>
+        <item>The next chapter of {series} is queued up.</item>
+    </string-array>
+    <string-array name="reading_companion_templates_series_continuation_roast">
+        <item>You finished one. Don\'t let the next one collect dust: {title}</item>
+        <item>The next book in {series} is waiting. No excuses.</item>
+    </string-array>
+</resources>

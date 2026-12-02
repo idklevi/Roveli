@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:orientation="vertical"
+	android:paddingBottom="@dimen/screen_padding">
+
+	<org.koitharu.kotatsu.core.ui.sheet.AdaptiveSheetHeaderBar
+		android:id="@+id/headerBar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:title="@string/reading_stats" />
+
+	<ScrollView
+		android:id="@+id/scrollView"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clipToPadding="false"
+		android:scrollIndicators="top">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:paddingHorizontal="@dimen/screen_padding">
+
+				<TextView
+					android:id="@+id/textView_title"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:textAppearance="?textAppearanceTitleMedium"
+					tools:text="@tools:sample/lorem[4]" />
+
+				<ImageButton
+					android:id="@+id/button_open"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:background="?selectableItemBackgroundBorderless"
+					android:contentDescription="@string/details"
+					android:minWidth="?minTouchTargetSize"
+					android:minHeight="?minTouchTargetSize"
+					android:tooltipText="@string/details"
+					app:srcCompat="@drawable/ic_open_external" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/epub_summary"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:paddingHorizontal="@dimen/screen_padding"
+				android:visibility="gone">
+
+				<com.google.android.material.card.MaterialCardView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:layout_marginEnd="6dp"
+					app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+					app:cardCornerRadius="16dp"
+					app:cardElevation="0dp">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:padding="12dp">
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:text="@string/dashboard_reading_time"
+							android:textAppearance="?textAppearanceLabelMedium" />
+
+						<TextView
+							android:id="@+id/textView_epub_time"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:paddingTop="4dp"
+							android:textAppearance="?textAppearanceTitleLarge"
+							tools:text="29 min" />
+					</LinearLayout>
+				</com.google.android.material.card.MaterialCardView>
+
+				<com.google.android.material.card.MaterialCardView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:layout_marginStart="6dp"
+					app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+					app:cardCornerRadius="16dp"
+					app:cardElevation="0dp">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:padding="12dp">
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:text="@string/dashboard_current_progress"
+							android:textAppearance="?textAppearanceLabelMedium" />
+
+						<TextView
+							android:id="@+id/textView_epub_progress"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:paddingTop="4dp"
+							android:textAppearance="?textAppearanceTitleLarge"
+							tools:text="15%" />
+					</LinearLayout>
+				</com.google.android.material.card.MaterialCardView>
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/epub_activity_header"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:paddingStart="@dimen/screen_padding"
+				android:paddingEnd="@dimen/screen_padding"
+				android:paddingTop="8dp"
+				android:visibility="gone">
+
+				<TextView
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/epub_stats_activity"
+					android:textAppearance="?textAppearanceTitleSmall" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/button_period"
+					style="?attr/materialButtonOutlinedStyle"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:minHeight="40dp"
+					android:text="@string/week" />
+			</LinearLayout>
+
+			<org.koitharu.kotatsu.stats.ui.views.BarChartView
+				android:id="@+id/chartView"
+				android:layout_width="match_parent"
+				android:layout_height="240dp"
+				android:layout_marginTop="12dp"
+				android:paddingHorizontal="@dimen/screen_padding" />
+
+			<TextView
+				android:id="@+id/textView_start"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:paddingHorizontal="@dimen/screen_padding"
+				android:textAppearance="?textAppearanceLabelSmall"
+				tools:text="Week ago" />
+
+			<TextView
+				android:id="@+id/textView_epub_empty"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center"
+				android:paddingHorizontal="@dimen/screen_padding"
+				android:paddingVertical="20dp"
+				android:textAppearance="?textAppearanceBodyMedium"
+				android:visibility="gone"
+				tools:text="No reading activity for this week." />
+
+			<TextView
+				android:id="@+id/textView_epub_details"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingHorizontal="@dimen/screen_padding"
+				android:paddingTop="8dp"
+				android:textAppearance="?textAppearanceBodyMedium"
+				android:visibility="gone"
+				tools:text="Chapter 14 of 64 · In progress\n2 reading days · First read Monday · Last read today\nOn device" />
+
+
+			<TextView
+				android:id="@+id/textView_pages"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:paddingHorizontal="@dimen/screen_padding"
+				android:textAppearance="?textAppearanceBodyMedium"
+				tools:text="Total pages read: 250" />
+
+		</LinearLayout>
+	</ScrollView>
+</LinearLayout>

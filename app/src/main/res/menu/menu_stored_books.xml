@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+	<item android:id="@+id/action_filter_books" android:title="@string/stored_books_filter" app:showAsAction="never" />
+	<item android:id="@+id/action_sort_books" android:title="@string/stored_books_sort" app:showAsAction="never" />
+	<item android:id="@+id/action_reading_records" android:title="@string/reading_records_manage" app:showAsAction="never" />
+	<item android:id="@+id/action_select_books" android:title="@string/stored_books_select" app:showAsAction="never" />
+	<item android:id="@+id/action_cancel_selection" android:title="@android:string/cancel" android:visible="false" app:showAsAction="never" />
+	<item android:id="@+id/action_remove_books" android:title="@string/stored_books_remove_selected" android:visible="false" app:showAsAction="never" />
+	<item android:id="@+id/action_remove_records" android:title="@string/reading_records_delete" android:visible="false" app:showAsAction="never" />
+</menu>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="companion_settings_off">Off</string>
+    <string name="companion_settings_custom">Custom…</string>
+    <string name="companion_settings_schedule">Schedule and delivery</string>
+    <string name="companion_settings_days">Reminder days</string>
+    <string name="companion_settings_time">Reminder time</string>
+    <string name="companion_settings_quiet_start">Quiet hours start</string>
+    <string name="companion_settings_quiet_end">Quiet hours end</string>
+    <string name="companion_settings_maximum">Maximum reminders per day</string>
+    <plurals name="companion_settings_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+</resources>

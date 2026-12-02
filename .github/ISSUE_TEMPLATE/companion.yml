@@ -1,0 +1,29 @@
+name: Reading Companion
+description: Report a Reading Companion issue with reproducible steps
+body:
+  - type: markdown
+    attributes:
+      value: Keep reports free of credentials, private libraries and copyrighted book files. Redact screenshots and logs.
+  - type: input
+    id: environment
+    attributes:
+      label: Roveli build, Android version and device model
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Reading Companion details
+      description: Notification category, due time, time zone, and relevant permission or battery settings
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

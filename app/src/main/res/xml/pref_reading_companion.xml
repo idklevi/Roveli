@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreferenceCompat android:key="reading_companion_enabled" android:title="@string/reading_companion_enable" />
+    <Preference android:key="reading_companion_daily_goal" android:title="@string/reading_companion_daily_goal" />
+    <Preference android:key="reading_companion_weekly_goal" android:title="@string/reading_companion_weekly_goal" />
+    <Preference android:key="reading_companion_monthly_goal" android:title="@string/reading_companion_monthly_goal" />
+    <Preference android:key="reading_companion_streak_minimum" android:title="@string/reading_companion_streak_minimum" />
+    <Preference android:key="reading_companion_goal_scope" android:title="@string/reading_companion_goal_scope" />
+    <Preference android:key="reading_companion_backlog_types" android:title="@string/reading_companion_backlog_types" />
+    <Preference android:key="reading_companion_backlog_categories" android:title="@string/reading_companion_backlog_categories" />
+    <Preference android:key="reading_companion_inactivity" android:title="@string/reading_companion_inactivity" />
+    <SwitchPreferenceCompat android:key="reading_companion_explicit" android:title="@string/reading_companion_explicit" />
+    <Preference android:key="reading_companion_tone" android:title="@string/reading_companion_tone" />
+    <Preference android:key="reading_companion_preview" android:title="@string/reading_companion_preview" />
+</PreferenceScreen>

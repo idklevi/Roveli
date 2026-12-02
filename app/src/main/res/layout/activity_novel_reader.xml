@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent">
+ <org.koitharu.kotatsu.novels.NovelWebView android:id="@+id/text"
+  android:layout_width="match_parent" android:layout_height="match_parent" />
+ <View android:id="@+id/top_chrome_scrim" android:layout_width="match_parent"
+  android:layout_height="224dp" android:layout_gravity="top" android:visibility="gone" />
+ <View android:id="@+id/bottom_chrome_scrim" android:layout_width="match_parent"
+  android:layout_height="224dp" android:layout_gravity="bottom" android:visibility="gone" />
+  <LinearLayout android:id="@+id/reading_footer" android:layout_width="match_parent"
+   android:layout_height="26dp" android:layout_gravity="bottom" android:gravity="center_vertical" android:paddingHorizontal="16dp">
+   <TextView android:id="@+id/battery" android:layout_width="0dp" android:layout_height="wrap_content"
+    android:layout_weight="1" android:gravity="start" android:fontFamily="sans" android:textSize="12sp" android:textColor="#B3FFFFFF" />
+   <TextView android:id="@+id/book_progress" android:layout_width="0dp" android:layout_height="wrap_content"
+    android:layout_weight="1" android:gravity="center" android:fontFamily="sans" android:textSize="12sp" android:textColor="#B3FFFFFF" />
+   <TextView android:id="@+id/clock" android:layout_width="0dp" android:layout_height="wrap_content"
+    android:layout_weight="1" android:gravity="end" android:fontFamily="sans" android:textSize="12sp" android:textColor="#B3FFFFFF" />
+  </LinearLayout>
+ <org.koitharu.kotatsu.novels.NovelScrubber android:id="@+id/chapter_scroll"
+  android:layout_width="56dp" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical"
+  android:layout_marginEnd="12dp" android:contentDescription="@string/novel_position" />
+ <FrameLayout android:id="@+id/controls" android:layout_width="match_parent"
+  android:layout_height="match_parent" android:visibility="gone">
+  <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
+   android:layout_width="match_parent" android:layout_height="56dp" android:clickable="true" android:focusable="true" />
+  <LinearLayout android:id="@+id/chapter_search" android:layout_width="match_parent"
+   android:layout_height="56dp" android:layout_gravity="top" android:layout_marginTop="56dp"
+   android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/search_icon"
+    android:layout_width="48dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground"
+    android:contentDescription="@string/novel_search_chapter" android:padding="12dp"
+    android:src="@android:drawable/ic_menu_search" />
+   <EditText android:id="@+id/search_query" android:layout_width="0dp" android:layout_height="match_parent"
+    android:layout_weight="1" android:background="@android:color/transparent" android:singleLine="true"
+    android:textSize="16sp" android:inputType="text" android:imeOptions="actionSearch"
+    android:hint="@string/novel_search_chapter" />
+   <TextView android:id="@+id/search_counter" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:minWidth="40dp" android:gravity="center" android:text="0/0" android:textSize="12sp" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/search_previous"
+    android:layout_width="40dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground"
+    android:contentDescription="@string/novel_previous_match" android:src="@drawable/ic_search_up" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/search_next"
+    android:layout_width="40dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground"
+    android:contentDescription="@string/novel_next_match" android:src="@drawable/ic_search_down" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/search_clear"
+    android:layout_width="40dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground"
+    android:contentDescription="@string/novel_clear_search" android:src="@android:drawable/ic_menu_close_clear_cancel"
+    android:visibility="gone" />
+  </LinearLayout>
+  <LinearLayout android:id="@+id/reader_actions" android:layout_width="match_parent"
+   android:layout_height="48dp" android:layout_gravity="bottom" android:clickable="true" android:focusable="true"
+   android:contentDescription="@string/reader_actions">
+<androidx.appcompat.widget.AppCompatImageButton android:id="@+id/previous_chapter"
+ android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+ android:background="?attr/selectableItemBackground" android:tint="?attr/colorOnSurface"
+ android:contentDescription="@string/novel_previous" android:src="@drawable/ic_prev" />
+<androidx.appcompat.widget.AppCompatImageButton android:id="@+id/chapter_top"
+ android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+ android:background="?attr/selectableItemBackground" android:tint="?attr/colorOnSurface"
+ android:contentDescription="@string/novel_scroll_top" android:src="@drawable/ic_novel_scroll_top" />
+<androidx.appcompat.widget.AppCompatImageButton android:id="@+id/chapter_list"
+ android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+ android:background="?attr/selectableItemBackground" android:tint="?attr/colorOnSurface"
+ android:contentDescription="@string/novel_chapters" android:src="@drawable/ic_list" />
+<androidx.appcompat.widget.AppCompatImageButton android:id="@+id/reader_settings"
+ android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+ android:background="?attr/selectableItemBackground" android:tint="?attr/colorOnSurface"
+ android:contentDescription="@string/novel_reader_settings" android:src="@drawable/ic_settings" />
+<androidx.appcompat.widget.AppCompatImageButton android:id="@+id/next_chapter"
+ android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+ android:background="?attr/selectableItemBackground" android:tint="?attr/colorOnSurface"
+ android:contentDescription="@string/novel_next" android:src="@drawable/ic_next" />
+  </LinearLayout>
+ </FrameLayout>
+ <FrameLayout android:id="@+id/chapter_drawer" android:layout_width="match_parent"
+  android:layout_height="match_parent" android:visibility="gone">
+  <View android:id="@+id/chapter_scrim" android:layout_width="match_parent"
+   android:layout_height="match_parent" android:background="#99000000"
+   android:contentDescription="@string/novel_close_chapters" />
+  <LinearLayout android:id="@+id/chapter_panel" android:layout_width="320dp"
+   android:layout_height="match_parent" android:layout_gravity="start" android:orientation="vertical"
+   android:background="?attr/colorSurface" android:clickable="true" android:focusable="true"
+   android:contentDescription="@string/novel_chapters">
+   <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
+    android:gravity="center_vertical" android:paddingHorizontal="12dp">
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+     android:layout_weight="1" android:text="@string/novel_chapters" android:textSize="22sp"
+     android:textStyle="bold" android:accessibilityHeading="true" />
+<androidx.appcompat.widget.AppCompatImageButton android:id="@+id/chapter_close"
+ android:layout_width="48dp" android:layout_height="48dp"
+ android:background="?attr/selectableItemBackground" android:tint="?attr/colorOnSurface"
+ android:contentDescription="@string/novel_close_chapters" android:src="@android:drawable/ic_menu_close_clear_cancel" />
+   </LinearLayout>
+   <androidx.recyclerview.widget.RecyclerView android:id="@+id/chapter_rows"
+    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+   <com.google.android.material.button.MaterialButton android:id="@+id/chapter_first"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp" android:text="@string/novel_scroll_top" />
+   <com.google.android.material.button.MaterialButton android:id="@+id/chapter_last"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp" android:text="@string/novel_scroll_bottom" />
+  </LinearLayout>
+ </FrameLayout>
+</FrameLayout>

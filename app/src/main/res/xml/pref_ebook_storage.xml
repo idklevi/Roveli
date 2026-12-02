@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+	<PreferenceCategory android:title="@string/storage_usage">
+		<org.koitharu.kotatsu.settings.userdata.storage.StorageUsagePreference
+			android:key="ebook_storage_usage" />
+	</PreferenceCategory>
+	<PreferenceCategory android:title="@string/ebooks">
+		<Preference
+			android:key="manage_stored_books"
+			android:title="@string/manage_stored_books"
+			android:summary="@string/computing_"
+			android:icon="@drawable/ic_book_page"
+			android:persistent="false" />
+		<Preference
+			android:key="manage_reading_records"
+			android:title="@string/reading_records_manage"
+			android:summary="@string/reading_records_manage_summary"
+			android:icon="@drawable/ic_history"
+			android:persistent="false" />
+		<Preference
+			android:key="ebook_storage_location_info"
+			android:title="@string/ebook_storage_location"
+			android:summary="@string/ebook_storage_private_summary"
+			android:icon="@drawable/ic_storage"
+			android:persistent="false"
+			android:selectable="false" />
+	</PreferenceCategory>
+</PreferenceScreen>

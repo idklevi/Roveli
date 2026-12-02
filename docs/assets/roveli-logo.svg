@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>Roveli reading monster</title>
+<g fill="#7cda95"><path d="M31 42 27 17 48 28 57 40zM71 40 98 15 100 40 95 45z"/><rect x="19" y="29" width="90" height="71" rx="29"/></g>
+<g fill="#153528"><rect x="43" y="47" width="8" height="13" rx="4"/><rect x="77" y="47" width="8" height="13" rx="4"/><path d="M23 76 45 75 64 84 83 75 105 76 102 106 83 106 64 115 45 106 26 106z"/></g>
+<path d="M58 62l6 3 6-3" fill="none" stroke="#153528" stroke-width="3" stroke-linecap="round"/>
+<path d="M29 80 45 81 61 88 61 107 45 101 31 100z" fill="#f5f6e8"/><path d="M67 88 83 81 99 80 97 100 83 101 67 107z" fill="#caefd2"/>
+</svg>
