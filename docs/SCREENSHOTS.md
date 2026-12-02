@@ -21,3 +21,7 @@ These screens were captured from Roveli 1.0.0 build 2064 on an Android 16 emulat
 | Chapter navigator | Completed volume |
 | --- | --- |
 | ![Three EPUB chapters listed in the chapter sheet](screenshots/chapters.png) | ![The Lantern Coast at chapter three and 100 percent](screenshots/completed.png) |
+
+## Comic reader
+
+<img src="screenshots/comic-reader.png" width="320" alt="Original One More Lantern comic displayed in the Roveli comic reader">
