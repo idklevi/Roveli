@@ -1,36 +1,57 @@
-<p align="center"><img src="docs/assets/repository-banner.png" alt="Roveli’s green reading mascot alongside the EPUB library, series and reader"></p>
-<h1 align="center">Roveli</h1>
-<p align="center"><strong>Your stories, one place.</strong></p>
+<p align="center"><a href="docs/assets/banners/readme-hero.webp"><img src="docs/assets/animations/roveli.gif" width="1040" alt="Roveli. Your stories, one place. The original green monster sits beside the EPUB reader and series shelf."></a></p>
 
-Roveli is a free, open-source Android reader for EPUBs, comics and personal digital libraries. Organize your collection, make the reader your own and return to the place you left off.
+# Roveli
 
-[Features](docs/FEATURES.md) · [Screenshots](docs/SCREENSHOTS.md) · [Build from source](docs/BUILDING.md) · [Privacy](docs/PRIVACY.md)
+A free, open-source Android reader for EPUBs and comics. Keep your library close, read offline and pick up at the passage or page you saved.
 
-## Read, organize and pick up where you left off
+[Releases](https://github.com/idklevi/Roveli/releases) · [Screenshot gallery](docs/SCREENSHOTS.md) · [Build guide](docs/BUILDING.md)
 
-- **Read comfortably.** Adjust EPUB typography, spacing and themes, follow the text with Line Guide, and save bookmarks. Resume at your saved passage or comic page.
-- **Keep a personal library.** Import compatible books and comics, edit book metadata, organize favourites and categories, put series volumes in order, and read files stored on your device offline.
-- **See how you read.** Review activity and reading time, set daily or weekly time goals and monthly EPUB completion goals, and track streaks.
-- **Use Reading Companion on your terms.** Opt in to reminders, estimated time remaining, goals, recaps and next-volume suggestions. Set quiet hours and control what appears on the lock screen.
-- **Read privately.** Incognito keeps the current reading session out of saved progress, history and reading insights.
+## Your library, beautifully organized
 
-## Screenshots
+Import EPUBs and comics, edit book details and keep favourites and series together. The **On device** shelf shows reading files available offline.
 
-<p align="center">
-<img src="docs/screenshots/library.png" width="210" alt="On-device EPUB library">
-<img src="docs/screenshots/series-volumes.png" width="210" alt="Four ordered EPUB volumes">
-<img src="docs/screenshots/reader.png" width="210" alt="Immersive EPUB reader">
-</p>
-<p align="center">
-<img src="docs/screenshots/book-details.png" width="210" alt="Book metadata">
-<img src="docs/screenshots/statistics.png" width="210" alt="Reading statistics">
-<img src="docs/screenshots/companion-settings.png" width="210" alt="Reading Companion settings">
-</p>
+![The Roveli library with the four illustrated Tidemark Letters covers beside The Glass Tide’s details](docs/assets/showcase/library.webp)
 
-## Installation
+## Read your way
 
-The production-signed preview will appear under [GitHub Releases](https://github.com/idklevi/Roveli/releases) when verification is complete. Build a local debug copy using the [build guide](docs/BUILDING.md). The app declares Android 6.0 (API 23) as its minimum and packages ARM64 and ARMv7 native libraries. See [known issues](docs/KNOWN_ISSUES.md) before replacing an existing installation.
+Set the typeface, spacing and colors for EPUBs. Use **Line Guide** to follow the current line, save bookmarks and switch to immersive reading when you want the whole screen.
 
-## Contribute
+![Line Guide in the reader alongside EPUB typography controls](docs/assets/showcase/reader.webp)
 
-See [contribution guidelines](CONTRIBUTING.md) and the [security policy](SECURITY.md). Roveli retains the [GNU GPL version 3 license](LICENSE) and [upstream acknowledgements](THIRD_PARTY_NOTICES.md).
+## Every series, in order
+
+Roveli reads EPUB series metadata. Adjust volume order when needed and see which book comes next.
+
+[![Actual Roveli recording showing the library, the series shelf and The Glass Tide](docs/assets/animations/library-and-series.gif)](docs/SCREENSHOTS.md#recordings)
+
+## Reading Companion
+
+Opt in to reading reminders, estimated time remaining, achievements, a weekly recap and next-volume suggestions. Set quiet hours and choose what a reminder can reveal on the lock screen.
+
+![A next-volume notification beside Reading Companion settings](docs/assets/showcase/companion.webp)
+
+## Understand your reading
+
+See reading time by period, activity, streaks and progress toward daily and weekly reading-time goals and a monthly EPUB completion goal.
+
+![The reading activity dashboard beside the goal and streak summary](docs/assets/showcase/statistics.webp)
+
+## Make it yours
+
+Choose a light, dark or AMOLED theme for the app. Set your EPUB reading palette independently.
+
+![Light, AMOLED and dark themes shown side by side](docs/assets/showcase/themes.webp)
+
+## Get Roveli
+
+The public preview awaits production signing. Check [GitHub Releases](https://github.com/idklevi/Roveli/releases) for published downloads. Roveli targets Android phones and tablets with ARM64 or ARMv7 processors and declares Android 6.0 (API 23) as its minimum.
+
+Use the [build guide](docs/BUILDING.md) to build from source. Review [known issues](docs/KNOWN_ISSUES.md) before replacing an existing installation.
+
+## Privacy
+
+Roveli keeps reading progress, bookmarks and statistics on the device. Incognito omits new progress, activity and achievements from that session. Update checks and optional online features can connect to their configured services. [Privacy details](docs/PRIVACY.md)
+
+## Contributing and license
+
+See the [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md). Roveli is licensed under [GPL-3.0](LICENSE) and credits its upstream projects and libraries in [Third-party notices](THIRD_PARTY_NOTICES.md).

@@ -2,6 +2,7 @@
 
 Roveli brings your personal EPUB and comic library, reader customization and reading insights together in one Android app.
 
+- **Branding:** restored the original green monster and its monochrome artwork in build 2065.
 - **Reading:** resume at your saved passage or page, use bookmarks and chapter navigation, and customize EPUB appearance and Line Guide.
 - **Library:** import local books and comics, edit metadata and organize series in reading order.
 - **Insights:** review reading time and activity, and track goals and streaks.
