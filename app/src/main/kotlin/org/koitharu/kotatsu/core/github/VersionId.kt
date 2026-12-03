@@ -25,7 +25,7 @@ data class VersionId(
 			return diff
 		}
 		if (isStable || other.isStable) {
-			return if (isStable) 1 else -1
+			return isStable.compareTo(other.isStable)
 		}
 		val left = prereleaseIdentifiers.ifEmpty { listOf(variantType, variantNumber.toString()) }
 		val right = other.prereleaseIdentifiers.ifEmpty { listOf(other.variantType, other.variantNumber.toString()) }
