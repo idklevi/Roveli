@@ -1,6 +1,6 @@
 # Screenshots
 
-These screens were captured from Roveli 1.0.0 build 2064 on an Android 16 emulator with an isolated demo library. The books and reading activity are demonstration data. See [demo content credits](DEMO_CONTENT_CREDITS.md).
+These screens were captured from Roveli 1.0.0 build 2064 on an Android 16 emulator using the internal test signing key with an isolated demo library. The books and reading activity are demonstration data. See [demo content credits](DEMO_CONTENT_CREDITS.md).
 
 | Library | Series volumes |
 | --- | --- |
@@ -22,6 +22,10 @@ These screens were captured from Roveli 1.0.0 build 2064 on an Android 16 emulat
 | --- | --- |
 | ![Three EPUB chapters listed in the chapter sheet](screenshots/chapters.png) | ![The Lantern Coast at chapter three and 100 percent](screenshots/completed.png) |
 
-## Comic reader
+| Comic reader | Line Guide |
+| --- | --- |
+| ![Original One More Lantern comic displayed in the Roveli comic reader](screenshots/comic-reader.png) | ![Line Guide highlights one line of The Glass Tide](screenshots/line-guide.png) |
 
-<img src="screenshots/comic-reader.png" width="320" alt="Original One More Lantern comic displayed in the Roveli comic reader">
+| Bookmarks | Light theme |
+| --- | --- |
+| ![Saved chapter bookmark for The Glass Tide](screenshots/bookmarks.png) | ![The demo reading history in light theme](screenshots/light-theme.png) |
