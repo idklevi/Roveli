@@ -29,3 +29,11 @@ These screens were captured from Roveli 1.0.0 build 2064 on an Android 16 emulat
 | Bookmarks | Light theme |
 | --- | --- |
 | ![Saved chapter bookmark for The Glass Tide](screenshots/bookmarks.png) | ![The demo reading history in light theme](screenshots/light-theme.png) |
+
+| Series management | Continue reading notification |
+| --- | --- |
+| ![Controls to move a book up or down in its series](screenshots/series-management.png) | ![Reading Companion reminder for The Glass Tide](screenshots/companion-notification.png) |
+
+| Book completion notification | Series continuation notification |
+| --- | --- |
+| ![Achievement for finishing The Lantern Coast](screenshots/completion-notification.png) | ![Series notification suggesting The Glass Tide as the next volume](screenshots/series-notification.png) |
