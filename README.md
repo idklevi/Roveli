@@ -28,7 +28,7 @@ The opt-in **Reading Companion** offers reminders, estimated time remaining, nex
 
 ### Open EPUBs from Android
 
-From a file manager or another app, use **Open with Roveli** to start a single EPUB. Use **Share to Roveli** to import a selection of EPUBs, then review the import summary before opening the library. [Import guide](docs/GETTING_STARTED.md).
+From a file manager or another app, use **Open with Roveli** to start a single EPUB. Use **Share to Roveli** to import a selection of EPUBs, then review the import summary before opening the library. [See Android integration](docs/SCREENSHOTS.md#android-integration).
 
 ## Install and update
 

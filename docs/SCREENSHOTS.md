@@ -1,6 +1,6 @@
 # Roveli screenshot gallery
 
-These screenshots use the original fictional Tidemark Letters and One More Lantern fixtures. Reading activity shown here is demonstration data. The captures are from Roveli 1.0.0-preview.1 build 2065 on an isolated Android 16 emulator with a local test certificate. Build 2067 adds native EPUB intents. [Demo content credits](DEMO_CONTENT_CREDITS.md) · [Get Roveli](../README.md#install-and-update)
+These screenshots use the original fictional Tidemark Letters and One More Lantern fixtures. Reading activity shown here is demonstration data. The captures are from Roveli 1.0.0-preview.1 build 2065 on an isolated Android 16 emulator with a local test certificate. The Android integration captures below use build 2067 on a separate Android 16 emulator, also with a test certificate. [Demo content credits](DEMO_CONTENT_CREDITS.md) · [Get Roveli](../README.md#install-and-update)
 
 [Library](#library-and-organization) · [EPUB reader](#epub-reading) · [Comics](#comic-reading) · [Series](#series-management) · [Android integration](#android-integration) · [Recordings](#recordings)
 
@@ -112,7 +112,14 @@ These screenshots use the original fictional Tidemark Letters and One More Lante
 
 ## Android integration
 
-Open individual EPUBs from Android or share a selection to import it. See the [build 2067 intent test report](EXTERNAL_EPUB_TEST_REPORT.md) and [getting started guide](GETTING_STARTED.md).
+Open individual EPUBs from Android or share a selection to import it. The screens below show the emulator’s share sheet, the batch result, and a fictional EPUB opened in Roveli.
+
+<p>
+  <a href="screenshots/android-share-epubs.webp"><img src="screenshots/android-share-epubs.webp" width="270" alt="Android Sharesheet offering Roveli for three demo files"></a>
+  <a href="screenshots/android-import-summary.webp"><img src="screenshots/android-import-summary.webp" width="270" alt="Roveli import summary with two EPUBs available and one skipped file"></a>
+</p>
+
+[Shared EPUB open in Roveli](screenshots/android-shared-reader.webp) · [Build 2067 intent test report](EXTERNAL_EPUB_TEST_REPORT.md) · [Getting started guide](GETTING_STARTED.md).
 
 ## Recordings
 
