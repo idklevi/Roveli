@@ -46,7 +46,7 @@ Choose a light, dark or AMOLED theme for the app. Set your EPUB reading palette 
 
 ## Get Roveli
 
-Download [Roveli-v1.0.0.apk](https://github.com/idklevi/Roveli/releases/download/v1.0.0-preview.1/Roveli-v1.0.0.apk) from the [production-signed preview](https://github.com/idklevi/Roveli/releases/tag/v1.0.0-preview.1). The APK reports version 1.0.0, build 2066. It supports ARM64 and ARMv7 on Android 6.0 (API 23) or later.
+Download [Roveli-v1.0.0.apk](https://github.com/idklevi/Roveli/releases/download/v1.0.0-preview.2/Roveli-v1.0.0.apk) from the [production-signed preview 2](https://github.com/idklevi/Roveli/releases/tag/v1.0.0-preview.2). The APK reports version 1.0.0, build 2067. It supports ARM64 and ARMv7 on Android 6.0 (API 23) or later. Build 2067 adds Android Open with and Share integration for EPUB files.
 
 Internal test builds use a different signing certificate. Keep your existing installation and review the [backup and migration guide](docs/BACKUP_AND_MIGRATION.md) before switching.
 

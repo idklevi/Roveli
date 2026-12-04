@@ -26,11 +26,20 @@ Tested on disposable `StableMigration36` (API 36, arm64 emulator), package insta
 - Force-stopping Roveli and opening another EPUB launched a cold reader successfully.
 - Reader remained readable after an emulator orientation setting change. The emulator stayed in portrait; this does not prove external-import activity recreation during an active copy.
 
+## Production signing and upgrade
+
+- Production APK certificate DN: `CN=cat, OU=cat, O=cat, L=cat, ST=cat, C=cat`.
+- Certificate SHA-256: `CF:E6:F4:86:E7:1C:9C:FC:D6:DC:4D:2E:0A:BC:D7:18:8F:AB:E9:2E:6E:9E:8F:BD:FB:C2:F8:45:65:B6:74:F8`, matching production-signed build 2066.
+- `apksigner verify` passed for APK v1/v2/v3. `zipalign -c -P 16 4` passed.
+- Production-signed 2067 installed with `adb install -r` over production-signed 2066 on a fresh API 36 arm64 AVD. No uninstall or data clear.
+- Before and after install, Room DB SHA-256 stayed `bfaef8fac18709034d1b023086575733ab2f5ba0628478989b5e704180ca2513`; app preferences SHA-256 stayed `95161a5bbef08823a6e73559be61438174917e3ffe21752173b2ae41569ac091`. A sentinel file in app storage also survived. This clean baseline had 0 manga and 0 history rows, so it proves package-manager data-directory retention, not migration of populated user records.
+- Build 2067 launched after update without a fatal exception. The notification permission prompt appeared on first run.
+
 Screenshots are in `artifacts/final/epub-open-2067/screenshots/` in the development workspace. They show Android's share chooser, a shared book in the reader, partial batch summary, invalid EPUB feedback, library entries and offline reading.
 
 ## Limits
 
-- Production certificate signing was not performed here because its password must be entered privately by the key owner. The emulator test certificate cannot update a production-signed installation.
+- Production-signed APK was verified in the emulator. Populated library/reading-record migration and physical-device acceptance remain unverified.
 - No physical device or OEM chooser was available. `Just once` / `Always` default-choice presentation depends on Android's resolver state; package resolution and the native share chooser were verified.
 - Manual in-app EPUB import was not retested in this focused run. Existing import pipeline is reused without a second parser or storage path.
 - Full instrumentation suite was not rerun. These results cover release unit tests, release lint and real emulator external-intent interactions.
