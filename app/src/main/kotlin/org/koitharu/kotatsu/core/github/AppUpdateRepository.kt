@@ -36,11 +36,7 @@ class AppUpdateRepository @Inject constructor(
 	suspend fun getAvailableVersions(): List<AppVersion> {
 		val request = Request.Builder().get().url("${RoveliReleaseConfig.RELEASES_API_URL}?page=1&per_page=20").build()
 		val jsonArray = okHttp.newCall(request).await().parseJsonArray()
-		val versions = RoveliReleaseResponseParser.parse(jsonArray)
-		if (jsonArray.length() > 0 && versions.isEmpty()) {
-			throw IllegalStateException("No release contains the expected ${RoveliReleaseConfig.APK_ASSET_NAME} asset")
-		}
-		return versions
+		return RoveliReleaseResponseParser.parse(jsonArray)
 	}
 
 	suspend fun checkForUpdate(): UpdateCheckResult = withContext(Dispatchers.IO) {

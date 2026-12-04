@@ -20,7 +20,6 @@ import kotlinx.coroutines.isActive
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.github.AppUpdateRepository
 import org.koitharu.kotatsu.core.github.AppVersion
-import org.koitharu.kotatsu.core.github.RoveliReleaseConfig
 import org.koitharu.kotatsu.core.ui.BaseViewModel
 import org.koitharu.kotatsu.core.util.ext.MutableEventFlow
 import org.koitharu.kotatsu.core.util.ext.call
@@ -58,7 +57,7 @@ class AppUpdateViewModel @Inject constructor(
 			val url = version.apkUrl.toUri()
 			val request = DownloadManager.Request(url)
 				.setTitle("$appName v${version.name}")
-				.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, RoveliReleaseConfig.APK_ASSET_NAME)
+				.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Roveli-v${version.name}.apk")
 				.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
 				.setMimeType("application/vnd.android.package-archive")
 			val downloadId = downloadManager.enqueue(request)

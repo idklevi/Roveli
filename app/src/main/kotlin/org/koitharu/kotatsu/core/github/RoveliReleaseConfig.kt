@@ -4,7 +4,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 object RoveliReleaseConfig {
 	const val RELEASES_API_URL = "https://api.github.com/repos/idklevi/Roveli/releases"
-	const val APK_ASSET_NAME = "Roveli.apk"
 }
 
 data class ReleaseAsset(
@@ -15,13 +14,19 @@ data class ReleaseAsset(
 	val sha256: String?,
 )
 
-fun selectRoveliApkAsset(assets: List<ReleaseAsset>): ReleaseAsset? = assets.firstOrNull { asset ->
-	val url = asset.downloadUrl.toHttpUrlOrNull()
-	asset.name == RoveliReleaseConfig.APK_ASSET_NAME && asset.size > 0L &&
-		url?.scheme == "https" && url.host == "github.com" &&
-		url.port == 443 && url.username.isEmpty() && url.password.isEmpty() &&
-		url.encodedQuery == null && url.encodedFragment == null &&
-		url.encodedPath.matches(Regex("/idklevi/Roveli/releases/download/[^/]+/Roveli\\.apk"))
+internal fun selectRoveliApkAsset(assets: List<ReleaseAsset>, tag: String): ReleaseAsset? {
+	val versionedName = "Roveli-v${tag.removePrefix("v")}.apk"
+	return sequenceOf(versionedName, "Roveli.apk")
+		.mapNotNull { filename ->
+			assets.firstOrNull { asset ->
+				val url = asset.downloadUrl.toHttpUrlOrNull()
+				asset.name == filename && asset.size > 0L &&
+					url?.scheme == "https" && url.host == "github.com" &&
+					url.port == 443 && url.username.isEmpty() && url.password.isEmpty() &&
+					url.encodedQuery == null && url.encodedFragment == null &&
+					url.pathSegments == listOf("idklevi", "Roveli", "releases", "download", tag, filename)
+			}
+		}.firstOrNull()
 }
 
 data class ReleaseVersion(

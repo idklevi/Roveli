@@ -8,3 +8,5 @@
 6. Use the overflow menu on a main tab to enter **Incognito mode** for a private reading session.
 
 [Features](FEATURES.md) · [Screenshot gallery](SCREENSHOTS.md) · [Privacy details](PRIVACY.md)
+
+[Backup and migration](BACKUP_AND_MIGRATION.md)

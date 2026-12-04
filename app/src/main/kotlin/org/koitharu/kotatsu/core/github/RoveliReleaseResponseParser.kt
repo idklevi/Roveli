@@ -12,7 +12,7 @@ internal object RoveliReleaseResponseParser {
 			val versionName = tag.removePrefix("v")
 			val versionId = parseReleaseVersion(tag) ?: continue
 			val asset = release.optJSONArray("assets")?.toReleaseAssets()
-				?.let(::selectRoveliApkAsset) ?: continue
+				?.let { selectRoveliApkAsset(it, tag) } ?: continue
 			add(
 				AppVersion(
 					id = release.optLong("id"),

@@ -21,8 +21,25 @@ class RoveliReleasePolicyTest {
 				ReleaseAsset("Roveli.apk", "application/octet-stream", 100, "https://github.com:444/idklevi/Roveli/releases/download/v1.0.1/Roveli.apk", null),
 				ReleaseAsset("Roveli.apk", "application/octet-stream", 100, "https://evil.example@github.com/idklevi/Roveli/releases/download/v1.0.1/Roveli.apk", null),
 			),
+			"v1.0.1",
 		)
 		assertEquals("https://github.com/idklevi/Roveli/releases/download/v1.0.1/Roveli.apk", selected?.downloadUrl)
+	}
+
+	@Test
+	fun prefersVersionedAssetAndRejectsAnotherTagsDownload() {
+		val release = JSONArray(
+			"""
+			[{"tag_name":"v1.0.0","assets":[
+			  {"name":"Roveli.apk","size":100,"browser_download_url":"https://github.com/idklevi/Roveli/releases/download/v1.0.0/Roveli.apk"},
+			  {"name":"Roveli-v1.0.0.apk","size":99,"browser_download_url":"https://github.com/idklevi/Roveli/releases/download/v1.0.1/Roveli-v1.0.0.apk"},
+			  {"name":"Roveli-v1.0.0.apk","size":101,"browser_download_url":"https://github.com/idklevi/Roveli/releases/download/v1.0.0/Roveli-v1.0.0.apk"}
+			]}]
+			""".trimIndent(),
+		)
+		val version = RoveliReleaseResponseParser.parse(release).single()
+		assertEquals(101L, version.apkSize)
+		assertTrue(version.apkUrl.endsWith("/v1.0.0/Roveli-v1.0.0.apk"))
 	}
 
 	@Test

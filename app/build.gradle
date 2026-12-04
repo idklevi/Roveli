@@ -99,15 +99,22 @@ android {
 		}
 		release {
 			if (providers.gradleProperty('roveliProductionSigning').isPresent()) {
-				def storePath = readSecret('roveli_keystore_path', 'ROVELI_KEYSTORE_PATH')
-				def storePasswordValue = readSecret('roveli_keystore_password', 'ROVELI_KEYSTORE_PASSWORD')
-				def keyAliasValue = readSecret('roveli_key_alias', 'ROVELI_KEY_ALIAS')
-				def keyPasswordValue = readSecret('roveli_key_password', 'ROVELI_KEY_PASSWORD')
+				if (providers.gradleProperty('kotatsuLocalSigning').isPresent()) {
+					throw new GradleException('Choose either local test signing or production signing')
+				}
+				def storePath = System.getenv('ROVELI_KEYSTORE_PATH')
+				def storePasswordValue = System.getenv('ROVELI_KEYSTORE_PASSWORD')
+				def keyAliasValue = System.getenv('ROVELI_KEY_ALIAS')
+				def keyPasswordValue = System.getenv('ROVELI_KEY_PASSWORD')
 				if ([storePath, storePasswordValue, keyAliasValue, keyPasswordValue].any { !it }) {
 					throw new GradleException('Production signing requested but ROVELI_KEYSTORE_PATH, ROVELI_KEYSTORE_PASSWORD, ROVELI_KEY_ALIAS, and ROVELI_KEY_PASSWORD are not all set')
 				}
-				def keystore = file(storePath)
-				if (!keystore.isFile()) throw new GradleException("Production keystore not found: ${keystore}")
+				def keystore = file(storePath).canonicalFile
+				if (!keystore.isFile()) throw new GradleException('Production keystore file is unavailable')
+				if (keystore.toPath().startsWith(rootProject.projectDir.canonicalFile.toPath()) ||
+					keystore.name.equalsIgnoreCase('debug.keystore') || keyAliasValue.equalsIgnoreCase('androiddebugkey')) {
+					throw new GradleException('Use an owner-managed production key outside the project checkout')
+				}
 				if (!signingConfigs.findByName('roveliProduction')) {
 					signingConfigs.create('roveliProduction') {
 						storeFile keystore

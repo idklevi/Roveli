@@ -44,7 +44,7 @@ Choose a light, dark or AMOLED theme for the app. Set your EPUB reading palette 
 
 ## Get Roveli
 
-The public preview awaits production signing. Check [GitHub Releases](https://github.com/idklevi/Roveli/releases) for published downloads. Roveli targets Android phones and tablets with ARM64 or ARMv7 processors and declares Android 6.0 (API 23) as its minimum.
+Roveli 1.0.0 is in release verification. Public downloads await production signing and migration acceptance. Check [GitHub Releases](https://github.com/idklevi/Roveli/releases) for published downloads. Roveli targets Android phones and tablets with ARM64 or ARMv7 processors and declares Android 6.0 (API 23) as its minimum.
 
 Use the [build guide](docs/BUILDING.md) to build from source. Review [known issues](docs/KNOWN_ISSUES.md) before replacing an existing installation.
 
