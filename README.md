@@ -44,7 +44,9 @@ Choose a light, dark or AMOLED theme for the app. Set your EPUB reading palette 
 
 ## Get Roveli
 
-Roveli 1.0.0 is in release verification. Public downloads await production signing and migration acceptance. Check [GitHub Releases](https://github.com/idklevi/Roveli/releases) for published downloads. Roveli targets Android phones and tablets with ARM64 or ARMv7 processors and declares Android 6.0 (API 23) as its minimum.
+Download [Roveli-v1.0.0.apk](https://github.com/idklevi/Roveli/releases/download/v1.0.0-preview.1/Roveli-v1.0.0.apk) from the [production-signed preview](https://github.com/idklevi/Roveli/releases/tag/v1.0.0-preview.1). The APK reports version 1.0.0, build 2066. It supports ARM64 and ARMv7 on Android 6.0 (API 23) or later.
+
+Internal test builds use a different signing certificate. Keep your existing installation and review the [backup and migration guide](docs/BACKUP_AND_MIGRATION.md) before switching.
 
 Use the [build guide](docs/BUILDING.md) to build from source. Review [known issues](docs/KNOWN_ISSUES.md) before replacing an existing installation.
 
