@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/banners/readme-editorial.webp" width="920" alt="Roveli — Your stories, one place. The original green monster alongside Roveli’s Android library and EPUB reader."></p>
+<p align="center"><img src="docs/assets/banners/readme-editorial.webp" width="760" alt="Roveli — Your stories, one place. The original green monster alongside Roveli’s Android library and EPUB reader."></p>
 
 **[Download Roveli for Android](https://github.com/idklevi/Roveli/releases/download/v1.0.0-preview.2/Roveli-v1.0.0.apk)** · Preview 2 APK
 
