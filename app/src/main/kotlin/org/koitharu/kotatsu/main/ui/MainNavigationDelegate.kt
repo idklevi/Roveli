@@ -188,6 +188,12 @@ class MainNavigationDelegate(
 		listeners.remove(listener)
 	}
 
+	fun navigateToLocal() {
+		if (setPrimaryFragment(LocalListFragment::class.java, null)) {
+			navBar.selectedItemId = R.id.nav_local
+		}
+	}
+
 	fun navigateToSeries(seriesId: Long) {
 		val fragment = primaryFragment
 		if (fragment is NovelSeriesFragment) {

@@ -1,5 +1,6 @@
 # Features
 
+- **Android EPUB integration (build 2067):** choose Roveli in Open with or Share. A single book opens at its saved position, and a batch opens the library after a summary. Imports are available offline.
 - **EPUB:** typography, line spacing, Line Guide, themes, immersive mode, inline chapter search, table of contents, bookmarks and exact resume.
 - **Comics:** local archive reading, chapter and page navigation, bookmarks and resume.
 - **Library:** local import, offline availability, metadata edits, favourites, categories, history and series volume order.

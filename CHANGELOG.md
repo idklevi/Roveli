@@ -1,3 +1,9 @@
+## Build 2067
+
+- Open EPUB files in Roveli from Android’s Open with chooser.
+- Share one EPUB to open it directly or share multiple EPUBs to import them and review the result.
+- Open existing copies at the saved position using content identity.
+
 # Roveli 1.0.0
 
 Roveli brings your personal EPUB and comic library, reader customization and reading insights together in one Android app.
@@ -8,6 +14,6 @@ Roveli brings your personal EPUB and comic library, reader customization and rea
 - **Insights:** review reading time and activity, and track goals and streaks.
 - **Reading Companion:** choose progress reminders, milestones, recaps and series continuation, with quiet hours, snooze and lock-screen privacy controls.
 
-Version 1.0.0 uses build 2066. Public downloads await signing and migration acceptance. See the [build guide](docs/BUILDING.md) and [known issues](docs/KNOWN_ISSUES.md) for compatibility and signing details.
+The published preview uses version 1.0.0, build 2066. See the [build guide](docs/BUILDING.md) and [known issues](docs/KNOWN_ISSUES.md) for compatibility and signing details.
 
 The preview uses the same application ID as the internal test APK. Existing test installs cannot update in place across the signing change. Keep the test installation and its data until migration is verified.

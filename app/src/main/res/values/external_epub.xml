@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="external_epub_import_title">Import EPUB</string>
+	<string name="external_epub_import_progress">Importing EPUB %1$d of %2$d…</string>
+	<string name="external_epub_import_summary">Files imported or already available: %1$d. Files skipped: %2$d.</string>
+	<string name="external_epub_error">Roveli could not read this EPUB. Check that the file is available and is a valid EPUB.</string>
+	<string name="external_epub_open_library">Open library</string>
+</resources>

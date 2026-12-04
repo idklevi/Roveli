@@ -100,6 +100,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	View.OnLayoutChangeListener,
 	SearchView.TransitionListener {
 	companion object {
+		const val EXTRA_OPEN_LOCAL = "roveli.open_local"
 		const val EXTRA_OPEN_SERIES_ID = "roveli.open_series_id"
 	}
 
@@ -162,6 +163,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		)
 		navigationDelegate.addOnFragmentChangedListener(this)
 		navigationDelegate.onCreate(this, savedInstanceState)
+		if (savedInstanceState == null) openLocalFromIntent(intent)
 		if (savedInstanceState == null && intent.hasExtra(EXTRA_OPEN_SERIES_ID)) {
 			navigationDelegate.navigateToSeries(intent.getLongExtra(EXTRA_OPEN_SERIES_ID, -1L))
 			intent.removeExtra(EXTRA_OPEN_SERIES_ID)
@@ -222,11 +224,18 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		setIntent(intent)
+		openLocalFromIntent(intent)
 		if (intent.hasExtra(EXTRA_OPEN_SERIES_ID)) {
 			navigationDelegate.navigateToSeries(intent.getLongExtra(EXTRA_OPEN_SERIES_ID, -1L))
 			intent.removeExtra(EXTRA_OPEN_SERIES_ID)
 		}
 		openCommentsFromNotification(intent)
+	}
+
+	private fun openLocalFromIntent(intent: Intent) {
+		if (!intent.getBooleanExtra(EXTRA_OPEN_LOCAL, false)) return
+		intent.removeExtra(EXTRA_OPEN_LOCAL)
+		navigationDelegate.navigateToLocal()
 	}
 
 	/** A tapped reply notification: open that thread over whatever screen is showing. */

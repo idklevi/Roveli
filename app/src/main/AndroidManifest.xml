@@ -96,6 +96,33 @@
 			Must run in ACRA's :acra process like ACRA's own dialog does: the app process has just crashed,
 			so it is not around to host this.
 		-->
+		<activity
+			android:name=".novels.ExternalEpubActivity"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<data android:mimeType="application/epub+zip" />
+				<data android:scheme="content" />
+				<data android:scheme="file" />
+			</intent-filter>
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<data android:mimeType="application/octet-stream" />
+				<data android:mimeType="application/zip" />
+				<data android:scheme="content" />
+				<data android:scheme="file" />
+				<data android:host="*" />
+				<data android:pathPattern=".*\\.epub" />
+			</intent-filter>
+			<intent-filter>
+				<action android:name="android.intent.action.SEND" />
+				<action android:name="android.intent.action.SEND_MULTIPLE" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<data android:mimeType="application/epub+zip" />
+			</intent-filter>
+		</activity>
 		<activity android:name=".novels.NovelReaderActivity" android:exported="false" />
 		<activity android:name=".novels.catalog.EbookCatalogActivity" android:exported="false" />
 		<activity android:name=".novels.StoredEbooksActivity" android:exported="false" />

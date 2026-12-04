@@ -10,6 +10,8 @@ A free, open-source Android reader for EPUBs and comics. Keep your library close
 
 Import EPUBs and comics, edit book details and keep favourites and series together. The **On device** shelf shows reading files available offline.
 
+Build 2067 adds Android **Open with Roveli** and **Share to Roveli** for EPUBs. A single EPUB opens in the reader. A multi-file share imports available books and shows a summary before opening the library.
+
 ![The Roveli library with the four illustrated Tidemark Letters covers beside The Glass Tide’s details](docs/assets/showcase/library.webp)
 
 ## Read your way
