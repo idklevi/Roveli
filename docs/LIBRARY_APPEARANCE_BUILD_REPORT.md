@@ -24,7 +24,7 @@
 - The optimized APK is about 2.1 MiB larger than the previously reported 19.8 MB Kotatsu-Redo APK. This build includes both ARM ABIs and Roveli reader functionality; compressed content and measurement basis may differ.
 - GitHub Android checks passed on final source commit `a0828604b2fff998ca76ab4ed89ff2d4bf9d4b5f` in [workflow run 14](https://github.com/idklevi/Roveli/actions/runs/47553842054).
 - Manual content check on a disposable API 36 emulator imported four user-provided Stormlight EPUBs through a temporary read-only provider with per-URI grants. Roveli extracted metadata and covers; all four books appeared in History. History Compact, Details and Grid layouts were switched and captured. Details showed title and author; progress badges remained visible.
-- Actual-content screenshots are local artifacts under `artifacts/final/library-appearance-2068/screenshots/`. They are not included in the public source archive because they show book cover artwork from personal test EPUBs. The public docs retain safe placeholder preview captures.
+- Actual-content screenshots are delivered with the local build artifacts. They are not included in the public source archive because they show book cover artwork from personal test EPUBs. The public docs retain safe placeholder preview captures.
 
 ## Limits
 
