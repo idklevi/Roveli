@@ -1,10 +1,10 @@
 # Library appearance
 
-Roveli uses one appearance preference set for shared Library, Favourites, History, local-content and title-search lists. Series cards and books inside a series use the same list mode and cover renderer.
+Roveli keeps the existing display-mode preferences for each list surface and shares one set of cover preferences across the common Library, Favourites, History, local-content, search and series renderers. Specialized lists keep their existing per-screen mode values so saved choices are preserved.
 
 ## Options
 
-- **List mode** keeps the existing `list_mode_2` value and selects List, Detailed list or Grid.
+- **List mode** keeps the existing `list_mode_2` value and selects List, Detailed list or Grid for the shared Library appearance. Screens with their own existing list-mode control retain their current `list_mode_*` preference.
 - **Grid size** keeps the existing `grid_size` value. It is shown only while Grid is selected.
 - **Cover scaling** uses `library_cover_scale`: `FILL` (the backward-compatible default) crops to fill the cover area; `FIT` fits the full image without distorting its proportions.
 - **Cover corners** uses `library_cover_corners`: `ORIGINAL` (the backward-compatible default), `SQUARE`, `ROUNDED` or `ROUND`.
@@ -29,4 +29,6 @@ The comparison sheet is assembled from the actual Grid, List and Detailed list p
 
 The existing `AppSettings` shared preferences remain authoritative. Their keys are not renamed, and defaults preserve the previous appearance. `BackupRepository` serializes all app shared-preference values, so the three new keys travel in normal settings backups without changing backup format or restore coordination. Older backups omit the keys and resolve to the defaults above. No library database rows or reading records are changed.
 
-The selected grid mode, cover scaling, corner style and title visibility survived a force-stop and process restart on the disposable emulator. No populated mixed-content library fixture was installed, so specific manga/EPUB catalog entries were not visually verified on-device in this run.
+The selected grid mode, cover scaling, corner style and title visibility survived a force-stop and process restart on the disposable emulator. A later manual check imported four user-provided EPUBs through a temporary read-only content provider that granted access per URI. Their metadata and covers appeared in History. Compact, Details and Grid were switched on that screen; Details showed title and author. Manga/comic fixtures, mixed-format content and series grouping were not available, so those cases remain unverified on-device.
+
+The standard settings backup includes shared preferences through `BackupRepository`, so these keys are included without changing the backup format. No dedicated restore round-trip test for the three new keys was run. Older backups omit them and use the documented defaults.
