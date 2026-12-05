@@ -271,6 +271,7 @@ class ExploreViewModel @Inject constructor(
 			override = null,
 			subtitle = manga.tags.joinToString { it.title },
 			counter = 0,
+			progress = null,
 		)
 	}
 

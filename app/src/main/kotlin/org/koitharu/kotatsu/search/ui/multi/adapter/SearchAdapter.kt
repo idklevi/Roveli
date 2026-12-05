@@ -3,6 +3,7 @@ package org.koitharu.kotatsu.search.ui.multi.adapter
 import android.content.Context
 import androidx.recyclerview.widget.RecyclerView.RecycledViewPool
 import org.koitharu.kotatsu.core.ui.BaseListAdapter
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.list.OnListItemClickListener
 import org.koitharu.kotatsu.core.ui.list.fastscroll.FastScroller
 import org.koitharu.kotatsu.list.ui.MangaSelectionDecoration
@@ -22,6 +23,7 @@ class SearchAdapter(
 	itemClickListener: OnListItemClickListener<SearchResultsListModel>,
 	sizeResolver: ItemSizeResolver,
 	selectionDecoration: MangaSelectionDecoration,
+	settings: AppSettings,
 ) : BaseListAdapter<ListModel>(), FastScroller.SectionIndexer {
 
 	init {
@@ -34,6 +36,7 @@ class SearchAdapter(
 				selectionDecoration = selectionDecoration,
 				listener = listener,
 				itemClickListener = itemClickListener,
+				settings = settings,
 			),
 		)
 		addDelegate(ListItemType.STATE_LOADING, loadingStateAD())

@@ -3,16 +3,18 @@ package org.koitharu.kotatsu.list.ui.adapter
 import org.koitharu.kotatsu.core.ui.BaseListAdapter
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.size.ItemSizeResolver
+import org.koitharu.kotatsu.core.prefs.AppSettings
 
 open class MangaListAdapter(
 	listener: MangaListListener,
 	sizeResolver: ItemSizeResolver,
+	settings: AppSettings,
 ) : BaseListAdapter<ListModel>() {
 
 	init {
-		addDelegate(ListItemType.MANGA_LIST, mangaListItemAD(listener))
-		addDelegate(ListItemType.MANGA_LIST_DETAILED, mangaListDetailedItemAD(listener))
-		addDelegate(ListItemType.MANGA_GRID, mangaGridItemAD(sizeResolver, listener))
+		addDelegate(ListItemType.MANGA_LIST, mangaListItemAD(listener, settings))
+		addDelegate(ListItemType.MANGA_LIST_DETAILED, mangaListDetailedItemAD(listener, settings))
+		addDelegate(ListItemType.MANGA_GRID, mangaGridItemAD(sizeResolver, listener, settings = settings))
 		addDelegate(ListItemType.FOOTER_LOADING, loadingFooterAD())
 		addDelegate(ListItemType.STATE_LOADING, loadingStateAD())
 		addDelegate(ListItemType.STATE_ERROR, errorStateListAD(listener))

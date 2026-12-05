@@ -8,6 +8,7 @@ import com.hannesdorfmann.adapterdelegates4.ListDelegationAdapter
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.UnknownMangaSource
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.list.AdapterDelegateClickListenerAdapter
 import org.koitharu.kotatsu.core.ui.list.OnListItemClickListener
 import org.koitharu.kotatsu.core.ui.list.decor.SpacingItemDecoration
@@ -29,12 +30,13 @@ fun searchResultsAD(
 	selectionDecoration: MangaSelectionDecoration,
 	listener: OnListItemClickListener<MangaListModel>,
 	itemClickListener: OnListItemClickListener<SearchResultsListModel>,
+	settings: AppSettings,
 ) = adapterDelegateViewBinding<SearchResultsListModel, ListModel, ItemListGroupBinding>(
 	{ layoutInflater, parent -> ItemListGroupBinding.inflate(layoutInflater, parent, false) },
 ) {
 
 	binding.recyclerView.setRecycledViewPool(sharedPool)
-	val adapter = ListDelegationAdapter(mangaGridItemAD(sizeResolver, listener))
+	val adapter = ListDelegationAdapter(mangaGridItemAD(sizeResolver, listener, settings = settings))
 	binding.recyclerView.addItemDecoration(selectionDecoration)
 	binding.recyclerView.adapter = adapter
 	val spacing = context.resources.getDimensionPixelOffset(R.dimen.grid_spacing_outer)

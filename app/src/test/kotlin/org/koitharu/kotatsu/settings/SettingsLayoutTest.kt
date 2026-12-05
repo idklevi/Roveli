@@ -90,7 +90,8 @@ class SettingsLayoutTest {
 		/** What the screens held before they were reorganised, less the links between them. */
 		val EVERY_SETTING = setOf(
 			"app_version", "updates_unstable", "changelog", "about_help", "about_github",
-			"color_theme", "theme", "amoled_theme", "app_locale", "list_mode_2", "grid_size", "quick_filter",
+			"color_theme", "theme", "amoled_theme", "app_locale", "list_mode_2", "library_appearance_preview", "grid_size", "library_cover_scale",
+			"library_cover_corners", "library_grid_titles", "quick_filter",
 			"progress_indicators", "manga_list_badges", "description_collapse", "pages_tab", "details_tab",
 			"search_suggest_types", "nav_main", "main_fab", "nav_labels", "floating_nav", "nav_pinned", "exit_confirm",
 			"dynamic_shortcuts", "shortcuts_no_nsfw", "protect_app", "screenshots_policy",

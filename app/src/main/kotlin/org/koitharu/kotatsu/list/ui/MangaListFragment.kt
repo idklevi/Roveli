@@ -125,6 +125,14 @@ abstract class MangaListFragment :
 		viewModel.gridScale.observe(viewLifecycleOwner, ::onGridScaleChanged)
 		viewModel.isLoading.observe(viewLifecycleOwner, ::onLoadingStateChanged)
 		viewModel.content.observe(viewLifecycleOwner, ::onListChanged)
+		viewLifecycleScope.launch {
+			settings.observeChanges().collect { key ->
+				if (key == AppSettings.KEY_LIBRARY_COVER_SCALE ||
+					key == AppSettings.KEY_LIBRARY_COVER_CORNERS ||
+					key == AppSettings.KEY_LIBRARY_GRID_TITLES
+				) listAdapter?.notifyDataSetChanged()
+			}
+		}
 		viewModel.onError.observeEvent(viewLifecycleOwner, SnackbarErrorObserver(binding.recyclerView, this))
 		viewModel.onActionDone.observeEvent(viewLifecycleOwner, ReversibleActionObserver(binding.recyclerView))
 	}
@@ -221,6 +229,7 @@ abstract class MangaListFragment :
 		return MangaListAdapter(
 			listener = this,
 			sizeResolver = DynamicItemSizeResolver(resources, viewLifecycleOwner, settings, adjustWidth = false),
+			settings = settings,
 		)
 	}
 

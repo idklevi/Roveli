@@ -1,3 +1,13 @@
+# Unreleased — Build 2068
+
+- Extend Library appearance preferences to shared book, comic and manga lists.
+- Add cover Fit/Fill scaling, four corner styles and optional grid titles, with backward-compatible defaults.
+- Add a live preview using the shared library item layouts and reuse progress and badge preferences.
+- Apply the selected list mode and cover styling to series collections and their books.
+- Add progress and accessible item names to compact list rows.
+- Correct inherited appearance labels and clarify saved books and comics terminology.
+- Add screenshots and notes for the new appearance options in [Library appearance](docs/LIBRARY_APPEARANCE.md).
+
 ## Roveli 1.0.0 Preview 2 — Build 2067
 
 - Open EPUB files in Roveli from Android’s Open with chooser.

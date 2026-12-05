@@ -10,9 +10,11 @@ import org.koitharu.kotatsu.list.ui.ListModelDiffCallback
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.MangaDetailedListModel
 import org.koitharu.kotatsu.novels.epubId
+import org.koitharu.kotatsu.core.prefs.AppSettings
 
 fun mangaListDetailedItemAD(
 	clickListener: MangaDetailsClickListener,
+	settings: AppSettings? = null,
 ) = adapterDelegateViewBinding<MangaDetailedListModel, ListModel, ItemMangaListDetailsBinding>(
 	{ inflater, parent -> ItemMangaListDetailsBinding.inflate(inflater, parent, false) },
 ) {
@@ -35,6 +37,7 @@ fun mangaListDetailedItemAD(
 			if (!isEpub && item.isFavorite) addIcon(R.drawable.ic_heart_outline)
 			isVisible = iconsCount > 0
 		}
+		settings?.let { binding.imageViewCover.applyLibraryCoverAppearance(it, 8f) }
 		binding.imageViewCover.setImageAsync(item.coverUrl, item.manga)
 		binding.textViewTags.text = item.tags.joinToString(separator = ", ") { it.title ?: "" }
 		binding.badge.number = item.counter

@@ -20,6 +20,26 @@
 		<item>@string/detailed_list</item>
 		<item>@string/grid</item>
 	</string-array>
+	<string-array name="library_cover_scales" translatable="false">
+		<item>@string/library_cover_fill</item>
+		<item>@string/library_cover_fit</item>
+	</string-array>
+	<string-array name="library_cover_scale_values" translatable="false">
+		<item>FILL</item>
+		<item>FIT</item>
+	</string-array>
+	<string-array name="library_cover_corners" translatable="false">
+		<item>@string/library_cover_corners_original</item>
+		<item>@string/library_cover_corners_square</item>
+		<item>@string/library_cover_corners_rounded</item>
+		<item>@string/library_cover_corners_round</item>
+	</string-array>
+	<string-array name="library_cover_corner_values" translatable="false">
+		<item>ORIGINAL</item>
+		<item>SQUARE</item>
+		<item>ROUNDED</item>
+		<item>ROUND</item>
+	</string-array>
 	<string-array name="screenshots_policy" translatable="false">
 		<item>@string/screenshots_allow</item>
 		<item>@string/screenshots_block_nsfw</item>

@@ -29,6 +29,7 @@ import org.koitharu.kotatsu.core.ui.util.RecyclerViewOwner
 import org.koitharu.kotatsu.image.ui.CoverImageView
 import org.koitharu.kotatsu.databinding.ItemMangaGridBinding
 import org.koitharu.kotatsu.list.ui.adapter.applyLibraryCardAppearance
+import org.koitharu.kotatsu.list.ui.adapter.applyLibraryCoverAppearance
 import org.koitharu.kotatsu.list.ui.size.DynamicItemSizeResolver
 import org.koitharu.kotatsu.parsers.model.Manga
 import kotlin.math.roundToInt
@@ -158,22 +159,40 @@ class NovelSeriesFragment : Fragment(), RecyclerViewOwner {
 		})
 	}
 
-	private data class Row(val title: String, val subtitle: String, val cover: Manga?, val coverUrl: String?, val open: () -> Unit, val manage: () -> Unit)
+	private data class Row(
+		val title: String,
+		val subtitle: String,
+		val cover: Manga?,
+		val coverUrl: String?,
+		val open: () -> Unit,
+		val manage: () -> Unit,
+		val author: String = "",
+		val detail: String = "",
+	)
 
 	private fun renderRows() {
 		val group = series.find { it.id == currentId }
 		val rows = if (group == null) {
 			series.map { entry ->
 				val cover = entry.books.firstOrNull { it.book.id == entry.cover } ?: entry.books.firstOrNull()
-				Row(entry.name, resources.getQuantityString(R.plurals.series_book_count, entry.books.size, entry.books.size),
-					covers[cover?.book?.id], cover?.book?.id?.let(::coverUrl), { select(entry.id) }, { manage(entry) })
+				val count = resources.getQuantityString(R.plurals.series_book_count, entry.books.size, entry.books.size)
+				Row(entry.name, count,
+					covers[cover?.book?.id], cover?.book?.id?.let(::coverUrl), { select(entry.id) }, { manage(entry) }, detail = count)
 			}
 		} else {
 			group.books.map { entry ->
 				val manga = covers[entry.book.id]
 				val subtitle = entry.number?.let { getString(R.string.series_volume, formatVolume(it)) }.orEmpty()
-				Row(overrides[entry.book.id]?.title?.takeIf(String::isNotBlank) ?: entry.book.book.title, subtitle, manga, coverUrl(entry.book.id),
-					{ manga?.let(router::openDetails) }, { manageVolume(group, entry) })
+				Row(
+					title = overrides[entry.book.id]?.title?.takeIf(String::isNotBlank) ?: entry.book.book.title,
+					subtitle = subtitle,
+					cover = manga,
+					coverUrl = coverUrl(entry.book.id),
+					open = { manga?.let(router::openDetails) },
+					manage = { manageVolume(group, entry) },
+					author = manga?.authors?.joinToString(", ").orEmpty(),
+					detail = subtitle,
+				)
 			}
 		}
 		empty.isVisible = rows.isEmpty()
@@ -186,7 +205,7 @@ class NovelSeriesFragment : Fragment(), RecyclerViewOwner {
 					ListMode.LIST -> R.layout.item_manga_list
 					ListMode.DETAILED_LIST -> R.layout.item_manga_list_details
 				}
-				return SeriesHolder(layoutInflater.inflate(layout, parent, false))
+				return SeriesHolder(layoutInflater.inflate(layout, parent, false), settings.showLibraryGridTitles)
 			}
 
 			override fun onBindViewHolder(holder: SeriesHolder, position: Int) {
@@ -196,8 +215,14 @@ class NovelSeriesFragment : Fragment(), RecyclerViewOwner {
 					text = row.subtitle
 					isVisible = row.subtitle.isNotEmpty()
 				}
+				holder.author?.text = row.author
+				holder.author?.isVisible = row.author.isNotEmpty()
+				holder.detail?.text = row.detail
+				holder.detail?.isVisible = row.detail.isNotEmpty()
 				holder.itemView.findViewById<View>(R.id.layout_indicators)?.isVisible = false
+				holder.cover.applyLibraryCoverAppearance(settings, if (settings.listMode == ListMode.GRID) 12f else if (settings.listMode == ListMode.LIST) 4f else 8f)
 				holder.cover.setImageAsync(row.coverUrl, row.cover)
+				holder.itemView.contentDescription = listOf(row.title, row.author, row.detail).filter(String::isNotBlank).joinToString(", ")
 				holder.itemView.setOnClickListener { row.open() }
 				holder.itemView.setOnLongClickListener { row.manage(); true }
 			}
@@ -211,12 +236,14 @@ class NovelSeriesFragment : Fragment(), RecyclerViewOwner {
 		if (manager.spanCount != span) manager.spanCount = span
 	}
 
-	private class SeriesHolder(view: View) : RecyclerView.ViewHolder(view) {
+	private class SeriesHolder(view: View, showGridTitles: Boolean) : RecyclerView.ViewHolder(view) {
 		val title: TextView = if (view.findViewById<View>(R.id.textView_series_subtitle) != null) {
-			ItemMangaGridBinding.bind(view).applyLibraryCardAppearance()
+			ItemMangaGridBinding.bind(view).applyLibraryCardAppearance(showGridTitles)
 		} else view.findViewById(R.id.textView_title)
 		val subtitle: TextView? = view.findViewById<TextView>(R.id.textView_series_subtitle)
-			?: view.findViewById<TextView>(R.id.textView_subtitle) ?: view.findViewById(R.id.textView_author)
+			?: view.findViewById(R.id.textView_subtitle)
+		val author: TextView? = view.findViewById(R.id.textView_author)
+		val detail: TextView? = view.findViewById(R.id.textView_tags)
 		val cover: CoverImageView = view.findViewById(R.id.imageView_cover)
 	}
 

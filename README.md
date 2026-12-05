@@ -4,6 +4,8 @@
 
 [Release notes](https://github.com/idklevi/Roveli/releases/tag/v1.0.0-preview.2) · [Screenshots](docs/SCREENSHOTS.md) · [Getting started](docs/GETTING_STARTED.md)
 
+Build 2068 source work adds shared library cover and layout preferences. See the [appearance guide and emulator screenshots](docs/LIBRARY_APPEARANCE.md). Build 2068 is not published yet; the download below remains Preview 2, build 2067.
+
 Roveli is a free, open-source Android reader for EPUBs and comics. Build a personal library, read offline, and return to the passage or page where you left off.
 
 ## A shelf for everything you read

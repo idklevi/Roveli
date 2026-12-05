@@ -103,6 +103,7 @@ class MangaListMapper @Inject constructor(
 		override = override,
 		subtitle = manga.tags.joinToString(", ") { it.title },
 		counter = getCounter(manga.id, options),
+		progress = getProgress(manga, options),
 	)
 
 	private suspend fun toDetailedListModel(

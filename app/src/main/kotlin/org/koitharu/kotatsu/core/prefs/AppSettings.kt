@@ -102,6 +102,15 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getInt(KEY_GRID_SIZE, 100)
 		set(value) = prefs.edit { putInt(KEY_GRID_SIZE, value) }
 
+	val libraryCoverScale: LibraryCoverScale
+		get() = prefs.getEnumValue(KEY_LIBRARY_COVER_SCALE, LibraryCoverScale.FILL)
+
+	val libraryCoverCorners: LibraryCoverCorners
+		get() = prefs.getEnumValue(KEY_LIBRARY_COVER_CORNERS, LibraryCoverCorners.ORIGINAL)
+
+	val showLibraryGridTitles: Boolean
+		get() = prefs.getBoolean(KEY_LIBRARY_GRID_TITLES, true)
+
 	var gridSizePages: Int
 		get() = prefs.getInt(KEY_GRID_SIZE_PAGES, 100)
 		set(value) = prefs.edit { putInt(KEY_GRID_SIZE_PAGES, value) }
@@ -838,6 +847,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_SEARCH_HISTORY_CLEAR = "search_history_clear"
 		const val KEY_UPDATES_FEED_CLEAR = "updates_feed_clear"
 		const val KEY_GRID_SIZE = "grid_size"
+		const val KEY_LIBRARY_COVER_SCALE = "library_cover_scale"
+		const val KEY_LIBRARY_COVER_CORNERS = "library_cover_corners"
+		const val KEY_LIBRARY_GRID_TITLES = "library_grid_titles"
 		const val KEY_GRID_SIZE_PAGES = "grid_size_pages"
 		const val KEY_GRID_SIZE_DISCOVER = "grid_size_discover"
 		const val KEY_REMOTE_SOURCES = "remote_sources"

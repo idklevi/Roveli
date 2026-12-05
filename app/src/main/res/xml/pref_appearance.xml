@@ -34,6 +34,12 @@
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/manga_list">
+		<Preference
+			android:icon="@drawable/ic_list_detailed"
+			android:key="library_appearance_preview"
+			android:selectable="true"
+			android:summary="@string/library_appearance_preview_summary"
+			android:title="@string/library_appearance_preview" />
 
 		<ListPreference
 			android:entries="@array/list_modes"
@@ -50,6 +56,28 @@
 			android:valueFrom="50"
 			android:valueTo="150"
 			app:defaultValue="100" />
+
+		<ListPreference
+			android:defaultValue="FILL"
+			android:entries="@array/library_cover_scales"
+			android:entryValues="@array/library_cover_scale_values"
+			android:key="library_cover_scale"
+			android:summary="@string/library_cover_scaling_summary"
+			android:title="@string/library_cover_scaling"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			android:defaultValue="ORIGINAL"
+			android:entries="@array/library_cover_corners"
+			android:entryValues="@array/library_cover_corner_values"
+			android:key="library_cover_corners"
+			android:title="@string/library_cover_corners"
+			app:useSimpleSummaryProvider="true" />
+
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:key="library_grid_titles"
+			android:title="@string/library_grid_titles" />
 
 		<SwitchPreferenceCompat
 			android:defaultValue="true"

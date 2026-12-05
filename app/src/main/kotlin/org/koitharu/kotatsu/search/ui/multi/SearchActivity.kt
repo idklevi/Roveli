@@ -49,6 +49,7 @@ class SearchActivity :
 
 	private val viewModel by viewModels<SearchViewModel>()
 	private lateinit var selectionController: ListSelectionController
+	private lateinit var searchAdapter: SearchAdapter
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -81,13 +82,14 @@ class SearchActivity :
 			registryOwner = this,
 			callback = this,
 		)
-		val adapter = SearchAdapter(
+		searchAdapter = SearchAdapter(
 			listener = this,
 			itemClickListener = itemClickListener,
 			sizeResolver = sizeResolver,
 			selectionDecoration = selectionDecoration,
+			settings = settings,
 		)
-		viewBinding.recyclerView.adapter = adapter
+		viewBinding.recyclerView.adapter = searchAdapter
 		viewBinding.recyclerView.setHasFixedSize(true)
 		viewBinding.recyclerView.addItemDecoration(TypedListSpacingDecoration(this, true))
 
@@ -96,8 +98,13 @@ class SearchActivity :
 
 		addMenuProvider(SearchMenuProvider(this, viewModel))
 
-		viewModel.list.observe(this, adapter)
+		viewModel.list.observe(this, searchAdapter)
 		viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
+	}
+
+	override fun onResume() {
+		super.onResume()
+		if (::searchAdapter.isInitialized) searchAdapter.notifyDataSetChanged()
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
