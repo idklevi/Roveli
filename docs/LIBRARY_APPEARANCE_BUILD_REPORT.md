@@ -19,6 +19,10 @@
 - Disposable API 36 emulator: Grid, List and Detailed list previews displayed; Fit/Fill selection, all corner choices, hidden grid titles, progress and badge display inspected.
 - Dark AMOLED Appearance screen and preview inspected. Selected Grid, Fit, More rounded, hidden title, Dark theme and AMOLED option persisted through force-stop and process restart.
 - Actual emulator screenshots and comparison sheet: [appearance assets](assets/appearance/).
+- `:app:assembleRelease` — passed with minification/resource shrinking; output remains unsigned pending owner password entry.
+- Release APK inspection: 22,993,942 bytes (about 21.9 MiB); package `io.github.kotatsuredo.lnreader`, version `1.0.0` / `2068`, min SDK 23, ARM64 and ARMv7. `zipalign -c -v 4` passed.
+- The optimized APK is about 2.1 MiB larger than the previously reported 19.8 MB Kotatsu-Redo APK. This build includes both ARM ABIs and Roveli reader functionality; compressed content and measurement basis may differ.
+- GitHub Android checks for commit `94cfc000429faffddfac54fc1085c4fa74f5b221` were still running when this report was prepared.
 
 ## Limits
 
