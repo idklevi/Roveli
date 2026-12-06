@@ -461,7 +461,6 @@
     <string name="disable_nsfw">NSFW letiltása</string>
     <string name="too_many_requests_message">Túl sok kérés. Próbáld újra később</string>
     <string name="advanced">Haladó</string>
-    <string name="manga_list">Manga lista</string>
     <string name="on_device">Az eszközön</string>
     <string name="main_screen_sections">Fő képernyő szekciók</string>
     <string name="items_limit_exceeded">Nem lehet több elemet hozzáadni</string>

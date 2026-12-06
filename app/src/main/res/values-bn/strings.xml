@@ -210,7 +210,6 @@
     <string name="connection_ok">সংযোগ ঠিক আছে</string>
     <string name="invalid_proxy_configuration">অবৈধ প্রক্সি কনফিগারেশন</string>
     <string name="show_quick_filters">দ্রুত ফিল্টার দেখান</string>
-    <string name="show_quick_filters_summary">নির্দিষ্ট পরামিতি দ্বারা মাঙ্গা তালিকা ফিল্টার করার ক্ষমতা প্রদান করে</string>
     <string name="sfw">SFW</string>
     <string name="skip_all">সব এড়িয়ে যান</string>
     <string name="stuck">আটকে গেছে</string>

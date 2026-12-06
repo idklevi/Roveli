@@ -455,7 +455,6 @@
     <string name="suggestions_wifi_only_summary">Ära uuenda soovitusi mahupõhiste võrguühenduste puhul</string>
     <string name="tracker_wifi_only_summary">Ära kontrolli uute peatükkide olemasolu mahupõhiste võrguühenduste puhul</string>
     <string name="captcha_required_summary">%s eeldab korralikuks toimimiseks robotilõksu lahendamist</string>
-    <string name="manga_list">Mangade loend</string>
     <string name="error_corrupted_file">Päringuvastuses on vigased andmed või fail on vigane</string>
     <string name="on_device">Seadmes</string>
     <string name="directories">Kaustad</string>

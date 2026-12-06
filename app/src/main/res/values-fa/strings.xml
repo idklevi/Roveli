@@ -457,7 +457,6 @@
     <string name="too_many_requests_message_retry">درخواست‌ها خیلی زیاد است. بعدا از %s دوباره تلاش کنید</string>
     <string name="related_manga_summary">نمایش یک فهرست از مانگا های مرتبط. در برخی موارد ممکن است اشتباه یا ناقص باشد</string>
     <string name="advanced">پیشرفته</string>
-    <string name="manga_list">مدیریت فهرست</string>
     <string name="error_corrupted_file">داده نامعتبر است یا پرونده خراب است</string>
     <string name="on_device">روی دستگاه</string>
     <string name="directories">پوشه ها</string>

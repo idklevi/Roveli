@@ -447,7 +447,6 @@
     <string name="related_manga_summary">Magpakita ng listahan ng mga kaugnay na manga. Sa ilang mga kaso, ito ay maaaring may mali o nawawala</string>
     <string name="advanced">Advanced</string>
     <string name="too_many_requests_message">Masyadong maraming request. Subukang ulit mamaya</string>
-    <string name="manga_list">Listahan ng Manga</string>
     <string name="zoom_in">Mag-zoom paloob</string>
     <string name="reader_zoom_buttons_summary">Kung magpapakita ba ng mga button ng pang-zoom sa kanang sulok sa ibaba</string>
     <string name="on_device">Sa device</string>
@@ -655,7 +654,6 @@
     <string name="connection_ok">Maayos ang koneksyon</string>
     <string name="invalid_proxy_configuration">Imbalidong configuaration sa proxy</string>
     <string name="show_quick_filters">Ipakita ang mabilisang filter</string>
-    <string name="show_quick_filters_summary">Nagbibigay ng kakayahang i-filter ang mga listahan ng manga batay sa ilang mga parameter</string>
     <string name="invalid_server_address_message">Di-balidong address ng server</string>
     <string name="stuck">Naipit</string>
     <string name="retry">Subukan muli</string>

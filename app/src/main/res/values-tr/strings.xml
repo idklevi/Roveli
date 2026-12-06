@@ -456,7 +456,6 @@
     <string name="keep_screen_on_summary">Manga okurken ekranı kapatmayın</string>
     <string name="download_option_next_unread_n_chapters">Sonraki okunmamış %s</string>
     <string name="voice_search">Sesli arama</string>
-    <string name="manga_list">Manga listesi</string>
     <string name="disable_nsfw">NSFW\'yi devre dışı bırak</string>
     <string name="color_white">Beyaz</string>
     <string name="to_top">Üste</string>
@@ -656,7 +655,6 @@
     <string name="connection_ok">Bağlantı tamam</string>
     <string name="invalid_proxy_configuration">Geçersiz vekil sunucu yapılandırması</string>
     <string name="show_quick_filters">Hızlı filtreleri göster</string>
-    <string name="show_quick_filters_summary">Manga listelerini belirli değerlere göre filtreleme olanağı sağlar</string>
     <string name="invalid_server_address_message">Geçersiz sunucu adresi</string>
     <string name="sfw">Uygun</string>
     <string name="minutes_seconds_short">%1$d dak %2$d sn</string>

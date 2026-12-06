@@ -422,7 +422,6 @@
     <string name="source_enabled">Källa aktiverad</string>
     <string name="manage_sources">Hantera källor</string>
     <string name="download_started">Nedladdning påbörjades</string>
-    <string name="manga_list">Mangalista</string>
     <string name="email_password_enter_hint">Skriv in din email och lösenord för att fortsätta</string>
     <string name="images_procy_description">Använd tjänsten wsrv.nl för att minska på nätverkstrafiken och påskynda bildnedladdning om möjligt</string>
     <string name="show_pages_numbers_summary">Visa sidnummer i skärmens nedre hörn</string>
@@ -605,7 +604,6 @@
     <string name="unpopular">Opopulär</string>
     <string name="low_rating">Dåligt betyg</string>
     <string name="sort_order_asc">Stigande</string>
-    <string name="show_quick_filters_summary">Låter dig filtrera mangalistor efter särskilda parametrar</string>
     <string name="popularity">Popularitet</string>
     <string name="unstable_feature">Instabil funktion</string>
     <string name="unstable_feature_summary">Denna funktion är experimentell. Var god säkerställ att du har en säkerhetskopia för att undvika dataförlust</string>

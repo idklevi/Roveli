@@ -456,7 +456,6 @@
     <string name="keep_screen_on_summary">إبقاء الشاشة قيد التشغيل اثناء القرائه</string>
     <string name="content_type_manga">مانجا</string>
     <string name="categories">القوائم</string>
-    <string name="manga_list">قائمة المانجا</string>
     <string name="moved_to_top">تم تحريكه الى الاعلى</string>
     <string name="zoom_in">تكبير</string>
     <string name="error_corrupted_file">تم استلام بيانات خاطئه او الملف تالف</string>
@@ -730,7 +729,6 @@
     <string name="open_telegram_bot_summary">تشغيل روبوت Telegram</string>
     <string name="translation">الترجمة</string>
     <string name="show_quick_filters">إظهار عوامل التصفية السريعة</string>
-    <string name="show_quick_filters_summary">إظهار عوامل التصفية السريعة فوق لوحة المفاتيح</string>
     <string name="sfw">آمن للاستخدام في العمل</string>
     <string name="downloads_background">التنزيلات في الخلفية</string>
     <string name="download_new_chapters">تنزيل الفصول الجديدة</string>

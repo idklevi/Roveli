@@ -430,7 +430,6 @@
     <string name="state">Стање</string>
     <string name="logout">Одјави се</string>
     <string name="status_completed">Завршен</string>
-    <string name="manga_list">Листа манги</string>
     <string name="recent_manga">Недавно</string>
     <string name="reader_control_ltr">Ергономска контрола читача</string>
     <string name="dont_check">Не проверавај</string>
@@ -666,7 +665,6 @@
     <string name="retry">Покушај опет</string>
     <string name="invalid_server_address_message">Неважећа адреса послуживача</string>
     <string name="minutes_seconds_short">%1$d мин %2$d с</string>
-    <string name="show_quick_filters_summary">Пружа могућност филтрирања манга листа према одређеним параметрима</string>
     <string name="show_quick_filters">Прикажи брзе филтере</string>
     <string name="updated_long_ago">Ажурирано давно</string>
     <string name="unpopular">Непопуларно</string>

@@ -448,7 +448,6 @@
     <string name="too_many_requests_message">Zbyt dużo próśb. Spróbuj ponownie później</string>
     <string name="related_manga">Podobna manga</string>
     <string name="suggestions_wifi_only_summary">Nie aktualizuj rekomendacji, jeśli korzystasz z ograniczonego połączenia internetowego</string>
-    <string name="manga_list">Lista mang</string>
     <string name="disable_nsfw">Wyłącz NSFW</string>
     <string name="show">Pokazywać</string>
     <string name="email_password_enter_hint">Wpisz swój adres e-mail i hasło, aby kontynuować</string>
@@ -653,7 +652,6 @@
     <string name="chapters_read">Przeczytane rozdziały</string>
     <string name="chapters_left">Pozostałe rozdziały</string>
     <string name="show_quick_filters">Pokaż szybkie filtry</string>
-    <string name="show_quick_filters_summary">Zapewnia możliwość filtrowania list mangi według określonych parametrów</string>
     <string name="connection_ok">Połączenie jest OK</string>
     <string name="invalid_proxy_configuration">Błędna konfiguracja serwera proxy</string>
     <string name="external_source">Zewnętrzne/wtyczka</string>

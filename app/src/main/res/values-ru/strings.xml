@@ -446,7 +446,6 @@
     <string name="too_many_requests_message">Слишком много запросов. Попробуйте повторить позже</string>
     <string name="related_manga_summary">Показывать список связанной манги. В некоторых случаях список может быть нерелевантным или отсутствовать вовсе</string>
     <string name="advanced">Продвинутая</string>
-    <string name="manga_list">Список манги</string>
     <string name="error_corrupted_file">Возвращаются неверные данные или файл поврежден</string>
     <string name="on_device">На устройстве</string>
     <string name="moved_to_top">Перемещено наверх</string>
@@ -659,7 +658,6 @@
     <string name="seconds_short">%d с</string>
     <string name="minutes_seconds_short">%1$d м %2$d с</string>
     <string name="show_quick_filters">Показать быстрые фильтры</string>
-    <string name="show_quick_filters_summary">Предоставляет возможность фильтровать списки манги по определённым параметрам</string>
     <string name="not_in_favorites">Нет в избранных</string>
     <string name="updated_long_ago">Обновлено давно</string>
     <string name="unpopular">Непопулярно</string>

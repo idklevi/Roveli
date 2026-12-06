@@ -472,7 +472,6 @@
     <string name="main_screen_sections">Principales sections de l\'écran</string>
     <string name="advanced">Avancé</string>
     <string name="zoom_out">Réduire</string>
-    <string name="manga_list">Liste des mangas</string>
     <string name="to_top">En haut</string>
     <string name="sources_catalog">Sources catalogue</string>
     <string name="frequency_every_day">Tous les jours</string>
@@ -720,7 +719,6 @@
     <string name="recent_sources">Sources récentes</string>
     <string name="invalid_proxy_configuration">Configuration par proxy invalide</string>
     <string name="show_quick_filters">Afficher les filtres rapides</string>
-    <string name="show_quick_filters_summary">Fournit la capacité de filtrer les listes de manga par certains paramètres</string>
     <string name="skip_all">Tout ignorer</string>
     <string name="stuck">Bloqué</string>
     <string name="retry">Réessayer</string>
@@ -960,7 +958,6 @@
 	<string name="settings_group_app">Application</string>
 	<string name="reader_group_controls">Commandes</string>
 	<string name="reader_group_screen">Écran</string>
-	<string name="manga_page">Page du manga</string>
 	<string name="navigation">Navigation</string>
 	<string name="downloads_and_storage">Téléchargements et stockage</string>
 	<string name="accounts_and_sync">Comptes et synchronisation</string>

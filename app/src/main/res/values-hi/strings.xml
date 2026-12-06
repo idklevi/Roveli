@@ -326,7 +326,6 @@
     <string name="lock_screen_rotation">लॉक स्क्रीन रोटेशन</string>
     <string name="vertical">लंबवत</string>
     <string name="download_started">डाउनलोड प्रारंभ हुआ</string>
-    <string name="manga_list">मंगा सूची</string>
     <string name="disable_nsfw">NSFW अक्षम करें</string>
     <string name="images_proxy_title">छवियां अनुकूलन प्रॉक्सी</string>
     <string name="data_and_privacy">डेटा और गोपनीयता</string>
@@ -657,7 +656,6 @@
     <string name="connection_ok">कनेक्शन ठीक है</string>
     <string name="show_quick_filters">शीघ्र फिल्टर दिखाएं</string>
     <string name="invalid_proxy_configuration">अमान्य प्रॉक्सी विन्यास</string>
-    <string name="show_quick_filters_summary">कुछ मापदंडों के आधार पर मंगा सूचियों को फिल्टर करने की क्षमता प्रदान करता है</string>
     <string name="pages_saved">सहेजे गए पृष्ठ</string>
     <string name="invalid_server_address_message">अमान्य सर्वर पता</string>
     <string name="retry">पुनः प्रयत्न करें</string>

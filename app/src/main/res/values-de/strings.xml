@@ -450,7 +450,6 @@
     <string name="source_enabled">Quelle aktiviert</string>
     <string name="keep_screen_on">Bildschirm eingeschaltet lassen</string>
     <string name="lock_screen_rotation">Bildschirm-Ausrichtung sperren</string>
-    <string name="manga_list">Manga liste</string>
     <string name="disable_nsfw">NSFW deaktivieren</string>
     <string name="too_many_requests_message">Zu viele Anfragen. Probier es später erneut</string>
     <string name="items_limit_exceeded">Es können keine weiteren Elemente hinzugefügt werden</string>

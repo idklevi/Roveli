@@ -448,7 +448,6 @@
     <string name="too_many_requests_message">Příliš mnoho dotazů. Zkuste to později</string>
     <string name="related_manga_summary">Zobrazí seznam souvisejících mang. V některých případech může být nepřesný nebo chybět</string>
     <string name="advanced">Pokročilý</string>
-    <string name="manga_list">Seznam mang</string>
     <string name="main_screen_sections">Oddíly hlavní obrazovky</string>
     <string name="on_device">Na zařízení</string>
     <string name="directories">Rejstříky</string>
@@ -663,7 +662,6 @@
     <string name="percent_read">Procenta přečtených</string>
     <string name="chapters_read">Kapitol přečtených</string>
     <string name="chapters_left">Kapitol zbývajících</string>
-    <string name="show_quick_filters_summary">Povolí možnost filtrovat seznamy mang určitými parametry</string>
     <string name="unstable_feature_summary">Tato funkce je experimentální. Vytvořte si zálohu před tím, než ji zkusíte</string>
     <string name="content_type_manhwa">Manhwa</string>
     <string name="recently_added">Nedávno přidané</string>

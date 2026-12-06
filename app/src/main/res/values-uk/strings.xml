@@ -446,7 +446,6 @@
     <string name="related_manga_summary">Показати список пов\'язаної манґи. У деяких випадках він може бути неточним або відсутнім</string>
     <string name="too_many_requests_message">Занадто багато запитів. Спробуйте пізніше</string>
     <string name="advanced">Просунута</string>
-    <string name="manga_list">Список манґи</string>
     <string name="error_corrupted_file">Повертаються неправильні дані або файл пошкоджено</string>
     <string name="on_device">На пристрої</string>
     <string name="moved_to_top">Перенесено вгору</string>
@@ -666,7 +665,6 @@
     <string name="seconds_short">%d с</string>
     <string name="minutes_seconds_short">%1$d хв %2$d с</string>
     <string name="show_quick_filters">Показати швидкі фільтри</string>
-    <string name="show_quick_filters_summary">Надає можливість фільтрувати списки манги за певними параметрами</string>
     <string name="sfw">SFW</string>
     <string name="skip_all">Пропустити все</string>
     <string name="stuck">Зависло</string>

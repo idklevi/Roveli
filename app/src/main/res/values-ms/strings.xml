@@ -296,7 +296,6 @@
     <string name="feed_will_update_soon">Kemaskini siaran akan bermula sebentar</string>
     <string name="dont_check">Jangan semak</string>
     <string name="advanced">lanjutan</string>
-    <string name="manga_list">Senarai manga</string>
     <string name="error_corrupted_file">Data tidak sah dikembalikan atau fail rosak</string>
     <string name="on_device">Pada peranti</string>
     <string name="directories">Panduan</string>
@@ -666,7 +665,6 @@
     <string name="connection_ok">Sambungan ok</string>
     <string name="invalid_proxy_configuration">Konfigurasi proksi tidak sah</string>
     <string name="show_quick_filters">Tunjukkan penapis cepat</string>
-    <string name="show_quick_filters_summary">Memberi keupayaan untuk menapis senarai manga oleh parameter tertentu</string>
     <string name="sfw">SFW</string>
     <string name="skip_all">Langkau semua</string>
     <string name="stuck">Terjebak</string>

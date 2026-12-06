@@ -493,7 +493,6 @@
 \nRimani sintonizzato</string>
     <string name="available_d">Disponibile: %1$d</string>
     <string name="state">Stato</string>
-    <string name="manga_list">Lista manga</string>
     <string name="grayscale">Bianco e nero</string>
     <string name="disable_nsfw">Disabilita contenuti NSFW</string>
     <string name="last_successful_backup">Ultimo backup completato: %s</string>
@@ -658,7 +657,6 @@
     <string name="scrobbler_auth_intro">Accedi per configurare l\'integrazione con %s. Ciò ti consentirà di monitorare i progressi e lo stato della lettura dei manga</string>
     <string name="invalid_proxy_configuration">Configurazione proxy non valida</string>
     <string name="show_quick_filters">Mostra filtri rapidi</string>
-    <string name="show_quick_filters_summary">Fornisce la possibilità di filtrare gli elenchi di manga in base a determinati parametri</string>
     <string name="external_source">Esterno/plugin</string>
     <string name="connection_ok">La connessione è OK</string>
     <string name="invalid_server_address_message">Indirizzo server non valido</string>

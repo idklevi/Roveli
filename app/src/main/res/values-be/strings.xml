@@ -447,7 +447,6 @@
     <string name="too_many_requests_message">Занадта шмат запытаў. Паўтарыце спробу пазней</string>
     <string name="related_manga_summary">Паказаць спіс звязанай мангі. У некаторых выпадках ён можа быць недакладным або адсутнічаць</string>
     <string name="advanced">Прасунутая</string>
-    <string name="manga_list">Спіс мангі</string>
     <string name="error_corrupted_file">Вяртаюцца няправільныя дадзеныя ці файл пашкоджаны</string>
     <string name="on_device">На прыладзе</string>
     <string name="moved_to_top">Перанесены ўверх</string>
@@ -657,7 +656,6 @@
     <string name="connection_ok">Злучэнне ў парадку</string>
     <string name="invalid_proxy_configuration">Няправільная канфігурацыя проксі</string>
     <string name="invalid_server_address_message">Няверны адрас сервера</string>
-    <string name="show_quick_filters_summary">Дае магчымасць фільтраваць спісы мангі па пэўных параметрах</string>
     <string name="sfw">SFW</string>
     <string name="seconds_short">%d с</string>
     <string name="minutes_seconds_short">%1$d хв %2$d с</string>

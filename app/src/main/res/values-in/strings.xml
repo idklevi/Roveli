@@ -446,7 +446,6 @@
     <string name="unknown">Tidak diketahui</string>
     <string name="in_progress">Dalam progres</string>
     <string name="advanced">Lanjutan</string>
-    <string name="manga_list">Daftar manga</string>
     <string name="error_corrupted_file">Data yang dikembalikan tak sah atau berkas rusak</string>
     <string name="on_device">Dari perangkat</string>
     <string name="items_limit_exceeded">Tidak ada lagi item yang bisa ditambahkan</string>
@@ -664,7 +663,6 @@
     <string name="minutes_seconds_short">%1$d m %2$d d</string>
     <string name="connection_ok">Koneksi OK</string>
     <string name="show_quick_filters">Menampilkan filter cepat</string>
-    <string name="show_quick_filters_summary">Memberikan kemampuan untuk memfilter daftar manga berdasarkan parameter tertentu</string>
     <string name="sfw">SFW</string>
     <string name="skip_all">Lewati semua</string>
     <string name="not_in_favorites">Tidak di kesukaan</string>

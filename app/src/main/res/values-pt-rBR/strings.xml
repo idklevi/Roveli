@@ -451,7 +451,6 @@
     <string name="background">Fundo</string>
     <string name="zoom_out">Diminuir o zoom</string>
     <string name="voice_search">Pesquisa por voz</string>
-    <string name="manga_list">Lista de mangás</string>
     <string name="disable_nsfw">Desativar NSFW (+18)</string>
     <string name="color_white">Branco</string>
     <string name="to_top">Para cima</string>
@@ -650,7 +649,6 @@
     <string name="sources_unpinned">Fontes desafixadas</string>
     <string name="tracker_debug_info">Checando por novos logs de capítulos</string>
     <string name="tracker_debug_info_summary">Informações de Debug sobre a checagem de fundo para novos capítulos</string>
-    <string name="show_quick_filters_summary">Habilitar filtros em todas as fontes compatíveis</string>
     <string name="show_quick_filters">Mostrar filtros</string>
     <string name="scrobbler_auth_required">Faça login em %s para continuar</string>
     <string name="scrobbler_auth_intro">Faça login para configurar a integração com %s. Isso permitirá que você acompanhe o progresso e o status de sua leitura</string>

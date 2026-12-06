@@ -115,7 +115,6 @@
     <string name="rating_adult">அகவை வந்தோர்</string>
     <string name="mark_as_completed_prompt">தேர்ந்தெடுக்கப்பட்ட மங்காவை முழுமையாகப் படித்தபடி மார்க்?\n\n எச்சரிக்கை: தற்போதைய வாசிப்பு முன்னேற்றம் இழக்கப்படும்.</string>
     <string name="authors">ஆசிரியர்கள்</string>
-    <string name="show_quick_filters_summary">சில அளவுருக்களால் மங்கா பட்டியல்களை வடிகட்டும் திறனை வழங்குகிறது</string>
     <string name="sfw">எச்.எஃப்.டபிள்யூ</string>
     <string name="show_quick_filters">விரைவான வடிப்பான்களைக் காட்டு</string>
     <string name="skip_all">அனைத்தையும் தவிர்க்கவும்</string>
@@ -518,7 +517,6 @@
     <string name="too_many_requests_message_retry">பல கோரிக்கைகள். %s க்குப் பிறகு மீண்டும் முயற்சிக்கவும்</string>
     <string name="related_manga_summary">தொடர்புடைய மங்காவின் பட்டியலைக் காட்டு. சில சந்தர்ப்பங்களில் இது துல்லியமாக அல்லது காணாமல் போகலாம்</string>
     <string name="advanced">மேம்பட்ட</string>
-    <string name="manga_list">மங்கா பட்டியல்</string>
     <string name="error_corrupted_file">தவறான தரவு திரும்பப் பெறப்படுகிறது அல்லது கோப்பு சிதைந்துள்ளது</string>
     <string name="on_device">சாதனத்தில்</string>
     <string name="directories">கோப்பகங்கள்</string>

@@ -607,7 +607,6 @@
     <string name="images_procy_description">Koristite uslugu wsrv.nl kako biste smanjili promet i ubrzali učitavanje slika ako je moguće</string>
     <string name="unknown">Nepoznato</string>
     <string name="too_many_requests_message">Previše zahtjeva. Pokušajte ponovno kasnije</string>
-    <string name="manga_list">Popis mangi</string>
     <string name="error_corrupted_file">Vraćeni su nevažeći podaci ili je datoteka oštećena</string>
     <string name="frequency_twice_per_month">Dva puta mjesečno</string>
     <string name="frequency_once_per_month">Jednom mjesečno</string>
@@ -651,7 +650,6 @@
     <string name="connection_ok">Veza je u redu</string>
     <string name="invalid_proxy_configuration">Neispravna konfiguracija proksija</string>
     <string name="show_quick_filters">Prikaži brze filtre</string>
-    <string name="show_quick_filters_summary">Pruža mogućnost filtriranja popisa manga prema određenim parametrima</string>
     <string name="invalid_server_address_message">Nevažeća adresa servera</string>
     <string name="sfw">SFW</string>
     <string name="retry">Pokušaj ponovo</string>

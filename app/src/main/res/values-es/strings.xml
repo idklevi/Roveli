@@ -446,7 +446,6 @@
     <string name="too_many_requests_message">Demasiadas solicitudes. Vuelve a intentarlo más tarde</string>
     <string name="related_manga_summary">Muestra una lista de mangas relacionados. En algunos casos puede ser inexacta o faltar</string>
     <string name="advanced">Avanzado</string>
-    <string name="manga_list">Lista de mangas</string>
     <string name="error_corrupted_file">Los datos que devuelve el archivo no son válidos o el archivo está dañado</string>
     <string name="on_device">En el dispositivo</string>
     <string name="moved_to_top">Movido hacia arriba</string>
@@ -656,7 +655,6 @@
     <string name="connection_ok">La conexión está bien</string>
     <string name="invalid_proxy_configuration">Configuración del proxy no válida</string>
     <string name="show_quick_filters">Mostrar filtros rápidos</string>
-    <string name="show_quick_filters_summary">Proporciona la posibilidad de filtrar listas de manga por ciertos parámetros</string>
     <string name="invalid_server_address_message">Dirección del servidor no válida</string>
     <string name="sfw">SFW</string>
     <string name="minutes_seconds_short">%1$d m %2$d s</string>

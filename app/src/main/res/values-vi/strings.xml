@@ -442,7 +442,6 @@
     <string name="clear_network_cache">Xoá cache (Cache của mạng)</string>
     <string name="type">Thể loại</string>
     <string name="suggest_new_sources">Gợi ý nguồn mới sau khi cập nhật ứng dụng</string>
-    <string name="manga_list">Danh sách manga</string>
     <string name="list_options">Tuỳ chọn danh sách</string>
     <string name="suggest_new_sources_summary">Hiện cửa sổ bật các nguồn mới sau khi cập nhật ứng dụng</string>
     <string name="by_relevance">Liên quan</string>
@@ -654,7 +653,6 @@
     <string name="connection_ok">Kết nối rất OK ¯\\_(ツ)_/¯</string>
     <string name="invalid_proxy_configuration">Cài đặt Proxy này của bạn không hợp lệ</string>
     <string name="show_quick_filters">Hiện bộ lọc nhanh</string>
-    <string name="show_quick_filters_summary">Cung cấp khả năng lọc danh sách Manga dựa vào dữ liệu cụ thể</string>
     <string name="invalid_server_address_message">Địa chỉ máy chủ này không hợp lệ</string>
     <string name="sfw">Truyện SFW</string>
     <string name="too_many_requests_message_retry">Quá nhiều yêu cầu được gửi đi, vui lòng thử lại sau %s</string>
