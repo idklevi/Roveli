@@ -17,6 +17,7 @@
 - Release lint: 630 warnings, 0 errors; none point to files changed for this work.
 - `git diff --check` — passed.
 - Disposable API 36 emulator: Grid, List and Detailed list previews displayed; Fit/Fill selection, all corner choices, hidden grid titles, progress and badge display inspected.
+- Targeted `AppBackupAgentTest.backupAndRestoreLibraryAppearancePreferences` instrumentation test passed on API 36, restoring FIT scaling, ROUND corners and hidden titles through the user-backup settings section.
 - Dark AMOLED Appearance screen and preview inspected. Selected Grid, Fit, More rounded, hidden title, Dark theme and AMOLED option persisted through force-stop and process restart.
 - Actual emulator screenshots and comparison sheet: [appearance assets](assets/appearance/).
 - `:app:assembleRelease` — passed with minification/resource shrinking; output remains unsigned pending owner password entry.
@@ -28,8 +29,8 @@
 
 ## Limits
 
-- Emulator held four imported EPUBs, not manga or comic fixtures. Mixed-format content, Favourites, Search, Local, series collection grouping and books-inside-series were not end-to-end exercised with imported files.
-- The new keys are included by the existing shared-preference backup path according to source inspection; a backup/restore round-trip using these keys was not run.
+- Emulator held four imported EPUBs, not manga or comic fixtures. One series collection and its single volume row were verified. Mixed-format content, Favourites, Search, Local and multi-book series ordering were not end-to-end exercised with imported files.
+- The focused settings round-trip passed. Full content-and-files backup/restore remains unverified.
 - No physical device or OEM launcher was used.
 - Existing non-English translations were not revised; requested terminology corrections cover English resources only.
 - This is source build 2068. It is not yet a signed or published APK. The existing Preview 2 download remains build 2067.
