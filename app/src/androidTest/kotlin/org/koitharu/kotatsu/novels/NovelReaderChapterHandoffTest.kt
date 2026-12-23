@@ -482,7 +482,13 @@ class NovelReaderChapterHandoffTest {
 						return null
 					}
 					assertTrue("Reader tab must be visible initially", find(content, "Text size") is NovelDiscreteSlider)
-					assertTrue("Background reader should remain dimmed behind sheet", dialog.window!!.attributes.dimAmount > 0f)
+					assertEquals("Page must stay undimmed so changes are visible", 0f, dialog.window!!.attributes.dimAmount, 0f)
+					assertTrue("Automatic colors must be marked when no palette is chosen", find(content, "Auto theme, selected") != null)
+					find(content, "Sepia theme")!!.performClick()
+					assertEquals("Palette must persist", 3, prefs.getInt("theme", -1))
+					assertTrue("Chosen palette must be marked", find(content, "Sepia theme, selected") != null)
+					find(content, "Auto theme")!!.performClick()
+					assertEquals("Automatic colors must be restorable", 0, prefs.getInt("theme", -1))
 					val size = find(content, "Text size") as NovelDiscreteSlider
 						size.value = 20
 					assertEquals(20, size.value)
@@ -624,7 +630,7 @@ class NovelReaderChapterHandoffTest {
 				scenario.onActivity { activity ->
 					val dialog = settingsDialog!!
 					val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
-					assertTrue("Reader sheet must fit content without a forced tall viewport", sheet.height < activity.resources.displayMetrics.heightPixels * .92f)
+					assertTrue("Reader sheet must leave the page visible above it", sheet.height <= activity.resources.displayMetrics.heightPixels * .55f)
 					android.util.Log.i("ReaderSheetMeasure", "Reader=${sheet.height}px")
 					val generalTab = dialog.window!!.decorView.findDescription("General tab")!!
 					(generalTab.parent as View).performClick()

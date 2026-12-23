@@ -20,6 +20,7 @@ class EbookReaderSettingsActivity : AppCompatActivity() {
 			{},
 			{},
 			showTtsTab = false,
+			showPagePreview = false,
 		).show().setOnDismissListener { finish() }
 	}
 }

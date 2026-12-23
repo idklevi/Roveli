@@ -359,7 +359,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			}
 		}
 		(viewBinding.chapterSearch.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { params ->
-			val searchTop = safeTop + (56 * resources.displayMetrics.density).roundToInt()
+			val searchTop = safeTop + resources.getDimensionPixelSize(R.dimen.novel_reader_toolbar_height)
 			if (params.topMargin != searchTop) {
 				params.topMargin = searchTop
 				viewBinding.chapterSearch.layoutParams = params
@@ -519,7 +519,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 
 	override fun onCreateOptionsMenu(menu: Menu): Boolean {
 		menu.add(0, SEARCH, 0, R.string.novel_search_book).apply {
-			setIcon(android.R.drawable.ic_menu_search)
+			setIcon(R.drawable.ic_search)
 			setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 		}
 		menu.add(0, BOOKMARK, 1, R.string.novel_bookmark).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
@@ -546,7 +546,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			setTitle(if (store.settings().getBoolean("lineGuideEnabled", false)) "Turn Line Guide off" else "Turn Line Guide on")
 		}
 		menu.findItem(SEARCH)?.apply {
-			setIcon(if (searchMode) android.R.drawable.ic_menu_close_clear_cancel else android.R.drawable.ic_menu_search)
+			setIcon(if (searchMode) androidx.appcompat.R.drawable.abc_ic_clear_material else R.drawable.ic_search)
 			setTitle(if (searchMode) android.R.string.cancel else R.string.novel_search_chapter)
 		}
 		menu.findItem(SPEAK)?.isEnabled = loaded && store.settings().getBoolean("TTSEnable", true)
@@ -1004,7 +1004,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		lightChrome = androidx.core.graphics.ColorUtils.calculateLuminance(fill) > .179
 		viewBinding.toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
 		viewBinding.toolbar.setTitleTextColor(chromeInk)
-		viewBinding.toolbar.setSubtitleTextColor(chromeInk)
+		viewBinding.toolbar.setSubtitleTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(chromeInk, 204))
 		viewBinding.toolbar.navigationIcon?.mutate()?.setTint(chromeInk)
 		viewBinding.toolbar.overflowIcon?.mutate()?.setTint(chromeInk)
 		val searchHint = androidx.core.graphics.ColorUtils.setAlphaComponent(chromeInk, 179)
@@ -1016,7 +1016,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		viewBinding.searchPrevious.imageTintList = searchTint
 		viewBinding.searchNext.imageTintList = searchTint
 		viewBinding.searchClear.imageTintList = searchTint
-		viewBinding.chapterSearch.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+		viewBinding.chapterSearch.setBackgroundColor(fill)
 		val topScrim = android.graphics.drawable.GradientDrawable(
 			android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
 			intArrayOf(fill, fill,

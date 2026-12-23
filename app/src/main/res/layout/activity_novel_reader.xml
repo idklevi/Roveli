@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ xmlns:app="http://schemas.android.com/apk/res-auto"
  android:layout_width="match_parent" android:layout_height="match_parent">
  <org.koitharu.kotatsu.novels.NovelWebView android:id="@+id/text"
   android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -22,14 +23,15 @@
  <FrameLayout android:id="@+id/controls" android:layout_width="match_parent"
   android:layout_height="match_parent" android:visibility="gone">
   <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
-   android:layout_width="match_parent" android:layout_height="56dp" android:clickable="true" android:focusable="true" />
+   android:layout_width="match_parent" android:layout_height="@dimen/novel_reader_toolbar_height" android:clickable="true" android:focusable="true"
+   app:subtitleTextAppearance="@style/TextAppearance.Material3.BodyMedium" />
   <LinearLayout android:id="@+id/chapter_search" android:layout_width="match_parent"
-   android:layout_height="56dp" android:layout_gravity="top" android:layout_marginTop="56dp"
+   android:layout_height="56dp" android:layout_gravity="top" android:layout_marginTop="@dimen/novel_reader_toolbar_height"
    android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
    <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/search_icon"
     android:layout_width="48dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground"
     android:contentDescription="@string/novel_search_chapter" android:padding="12dp"
-    android:src="@android:drawable/ic_menu_search" />
+    android:src="@drawable/ic_search" />
    <EditText android:id="@+id/search_query" android:layout_width="0dp" android:layout_height="match_parent"
     android:layout_weight="1" android:background="@android:color/transparent" android:singleLine="true"
     android:textSize="16sp" android:inputType="text" android:imeOptions="actionSearch"
@@ -44,7 +46,7 @@
     android:contentDescription="@string/novel_next_match" android:src="@drawable/ic_search_down" />
    <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/search_clear"
     android:layout_width="40dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground"
-    android:contentDescription="@string/novel_clear_search" android:src="@android:drawable/ic_menu_close_clear_cancel"
+    android:contentDescription="@string/novel_clear_search" android:src="@drawable/abc_ic_clear_material"
     android:visibility="gone" />
   </LinearLayout>
   <LinearLayout android:id="@+id/reader_actions" android:layout_width="match_parent"

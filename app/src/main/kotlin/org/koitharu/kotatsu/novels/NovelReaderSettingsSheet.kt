@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.novels
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -36,6 +38,8 @@ internal class NovelReaderSettingsSheet(
 	private val onTtsAction: (TtsAction) -> Unit,
 	private val onSliderChanged: (String, Int, Boolean) -> Unit = { _, _, _ -> },
 	private val showTtsTab: Boolean = true,
+	/** Keep the page above the sheet visible, so changes can be seen as they are made. */
+	private val showPagePreview: Boolean = true,
 ) {
 	enum class TtsAction { PLAY, PAUSE, STOP, PREVIOUS, NEXT, PICK_VOICE, PICK_LANGUAGE, ENGINE_SETTINGS }
 
@@ -46,6 +50,14 @@ internal class NovelReaderSettingsSheet(
 	private val accent by lazy {
 		if (NovelTextSettings.isAmoled(preferences)) android.graphics.Color.WHITE
 		else MaterialColors.getColor(context, android.R.attr.colorAccent, 0xFFFFFFFF.toInt())
+	}
+	private val sliderActive by lazy {
+		if (NovelTextSettings.isAmoled(preferences)) android.graphics.Color.WHITE
+		else MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, accent)
+	}
+	private val sliderInactive by lazy {
+		if (NovelTextSettings.isAmoled(preferences)) 0xFF444444.toInt()
+		else MaterialColors.getColor(context, MaterialR.attr.colorSecondaryContainer, muted)
 	}
 	private lateinit var tabLabels: List<TextView>
 	private lateinit var pages: List<ScrollView>
@@ -58,7 +70,13 @@ internal class NovelReaderSettingsSheet(
 		val dialog = BottomSheetDialog(context, R.style.ThemeOverlay_Kotatsu_BottomSheetDialog)
 		val root = LinearLayout(context).apply {
 			orientation = LinearLayout.VERTICAL
-			setBackgroundColor(surface)
+			background = GradientDrawable().apply {
+				setColor(surface)
+				val corner = dp(28).toFloat()
+				cornerRadii = floatArrayOf(corner, corner, corner, corner, 0f, 0f, 0f, 0f)
+				// A black sheet over a black page needs an edge.
+				if (NovelTextSettings.isAmoled(preferences)) setStroke(dp(1), 0xFF444444.toInt())
+			}
 			setPadding(dp(12), dp(8), dp(12), dp(8))
 		}
 		val handle = View(context).apply {
@@ -101,9 +119,10 @@ internal class NovelReaderSettingsSheet(
 			insets
 		}
 		dialog.setContentView(root)
-		dialog.window?.setDimAmount(.28f)
+		dialog.window?.setDimAmount(if (showPagePreview) 0f else .28f)
 		dialog.setOnShowListener {
 			val sheet = dialog.findViewById<View>(MaterialR.id.design_bottom_sheet) ?: return@setOnShowListener
+			sheet.background = null // The content draws its own rounded surface.
 			sheetBehavior = BottomSheetBehavior.from(sheet as FrameLayout)
 			(sheet.layoutParams as? ViewGroup.LayoutParams)?.let { params ->
 				params.height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -146,7 +165,7 @@ internal class NovelReaderSettingsSheet(
 			content?.measure(View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
 			val contentHeight = content?.measuredHeight ?: host.measuredHeight
 			val fixed = (root.measuredHeight - host.height).coerceAtLeast(dp(64))
-			val maxSheet = (available * .92f).toInt()
+			val maxSheet = (available * if (showPagePreview) .5f else .92f).toInt()
 			val target = (contentHeight + fixed).coerceAtMost(maxSheet).coerceAtLeast(dp(280))
 			android.util.Log.d("ReaderSheetMeasure", "tabContent=$contentHeight fixed=$fixed target=$target max=$maxSheet")
 			(host.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
@@ -161,11 +180,11 @@ internal class NovelReaderSettingsSheet(
 
 	private fun readerPage(): ScrollView = page().apply {
 		addSection("Display")
-		addSlider("Text size", "fontSize", 12, 50, 18, "px")
+		addSlider("Text size", "fontSize", 12, 50, 18, "")
 		addPalette()
 		addAlignment()
 		addSlider("Line height", "lineHeight", 130, 200, 155, "×", 10) { "${"%.1f".format(Locale.ROOT, it / 100f)}×" }
-		addSlider("Padding", "margin", 0, 50, 20, "px", 2)
+		addSlider("Padding", "margin", 0, 50, 20, "", 2)
 		addFonts()
 	}
 
@@ -242,7 +261,13 @@ internal class NovelReaderSettingsSheet(
 
 	private fun page(): ScrollView {
 		val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(4), dp(4), dp(24)) }
-		return ScrollView(context).apply { isFillViewport = true; addView(content); tag = content }
+		return ScrollView(context).apply {
+			isFillViewport = true
+			// Lets the sheet scroll back to the top before a downward drag closes it.
+			isNestedScrollingEnabled = true
+			addView(content)
+			tag = content
+		}
 	}
 
 	private fun ScrollView.append(view: View) = (tag as LinearLayout).addView(view)
@@ -276,16 +301,19 @@ internal class NovelReaderSettingsSheet(
 			onSliderChanged(key, current, true)
 		}
 		val group = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(8)) }
-		val title = TextView(context).apply { textSize = 16f; setTextColor(ink); contentDescription = "$label, current value" }
+		val title = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+		title.addView(TextView(context).apply { text = label; textSize = 16f; setTextColor(ink) }, LinearLayout.LayoutParams(0, -2, 1f))
+		val valueLabel = TextView(context).apply { textSize = 16f; setTextColor(ink) }
+		title.addView(valueLabel)
 		group.addView(title)
 		val slider = SeekBar(context).apply {
 			this.max = (max - min) / step
 			progress = (current - min) / step
-			progressTintList = android.content.res.ColorStateList.valueOf(accent)
-			thumbTintList = android.content.res.ColorStateList.valueOf(accent)
+			progressTintList = android.content.res.ColorStateList.valueOf(sliderActive)
+			thumbTintList = android.content.res.ColorStateList.valueOf(sliderActive)
 			contentDescription = label
 		}
-		fun render(value: Int) { title.text = "$label  ${formatter?.invoke(value) ?: "$value$unit"}" }
+		fun render(value: Int) { valueLabel.text = formatter?.invoke(value) ?: "$value$unit" }
 		render(current)
 		var selectedValue = current
 		slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -303,7 +331,7 @@ internal class NovelReaderSettingsSheet(
 				minimum = min; maximum = max; interval = step
 				value = current
 				contentDescription = label
-				setPalette(accent, muted)
+				setPalette(sliderActive, sliderInactive)
 				listener = { value, finished ->
 					selectedValue = value
 					render(value)
@@ -317,27 +345,50 @@ internal class NovelReaderSettingsSheet(
 
 	private fun ScrollView.addPalette() {
 		append(TextView(context).apply { text = "Color"; textSize = 16f; setTextColor(ink); setPadding(dp(12), dp(10), 0, dp(8)) })
-		val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-		NovelTextSettings.palettes.forEachIndexed { index, palette ->
-			val selected = preferences.getInt("theme", 0) == index + 1
-			val circle = TextView(context).apply {
-				text = if (selected) "✓" else "A"
-				textSize = 22f
-				gravity = Gravity.CENTER
-				setTextColor(if (selected && NovelTextSettings.isAmoled(preferences)) android.graphics.Color.WHITE else android.graphics.Color.parseColor(palette.foreground))
-				background = shape(android.graphics.Color.parseColor(palette.background), dp(30).toFloat(), if (selected) accent else null)
-				contentDescription = "${palette.name} theme${if (selected) ", selected" else ""}"
-				isFocusable = true
-				setOnClickListener {
-					preferences.edit().putInt("theme", index + 1).remove("backgroundColor").remove("textColor").apply()
-					onChanged("theme")
-					pageFor(this).rebuild()
-				}
-			}
-			row.addView(circle, LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(10) })
+		val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0) }
+		val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+		val customColors = preferences.contains("backgroundColor") || preferences.contains("textColor")
+		val current = preferences.getInt("theme", 0)
+		// The stored value is 0 for automatic colors, then each palette's position plus one.
+		(listOf(NovelTextSettings.autoPalette(night)) + NovelTextSettings.palettes).forEachIndexed { theme, palette ->
+			val selected = if (theme == 0) current !in 1..NovelTextSettings.palettes.size && !customColors else current == theme
+			row.addView(swatch(palette, isAuto = theme == 0, selected = selected) { view ->
+				preferences.edit().putInt("theme", theme).remove("backgroundColor").remove("textColor").apply()
+				onChanged("theme")
+				pageFor(view).rebuild()
+			}, LinearLayout.LayoutParams(dp(56), dp(56)))
 		}
 		append(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) }, LinearLayout.LayoutParams(-1, dp(66)))
 	}
+
+	private fun swatch(palette: NovelTextSettings.Palette, isAuto: Boolean, selected: Boolean, onClick: (View) -> Unit) =
+		FrameLayout(context).apply {
+			contentDescription = "${palette.name} theme${if (selected) ", selected" else ""}"
+			isFocusable = true
+			setOnClickListener(onClick)
+			if (selected) background = GradientDrawable().apply {
+				shape = GradientDrawable.OVAL
+				setColor(android.graphics.Color.TRANSPARENT)
+				setStroke(dp(2), sliderActive)
+			}
+			addView(TextView(context).apply {
+				text = if (isAuto) palette.name else "A"
+				textSize = if (isAuto) 14f else 20f
+				gravity = Gravity.CENTER
+				importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+				setTextColor(android.graphics.Color.parseColor(palette.foreground))
+				background = shape(android.graphics.Color.parseColor(palette.background), dp(24).toFloat()).apply {
+					setStroke(dp(1), MaterialColors.getColor(context, MaterialR.attr.colorOutlineVariant, muted))
+				}
+			}, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+			if (selected) addView(ImageView(context).apply {
+				setImageResource(R.drawable.ic_check)
+				imageTintList = android.content.res.ColorStateList.valueOf(surface)
+				background = shape(sliderActive, dp(9).toFloat())
+				setPadding(dp(3), dp(3), dp(3), dp(3))
+				importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+			}, FrameLayout.LayoutParams(dp(18), dp(18), Gravity.BOTTOM or Gravity.END))
+		}
 
 	private fun pageFor(view: View): ScrollView = view.parent.let { parent ->
 		var node: android.view.ViewParent? = parent

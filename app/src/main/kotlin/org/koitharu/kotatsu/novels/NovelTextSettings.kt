@@ -31,6 +31,10 @@ internal object NovelTextSettings {
 		Font("OpenDyslexic", "OpenDyslexic3-Regular", "OpenDyslexic3-Regular.ttf"),
 		Font("Monospace", "monospace", null),
 	)
+	/** Default page colors, used while no palette is chosen. They follow the app's light or dark theme. */
+	fun autoPalette(dark: Boolean) =
+		if (dark) Palette("Auto", "#181818", "#E6E6E6") else Palette("Auto", "#FFFFFF", "#222222")
+
 	private val alignments = listOf("left", "center", "justify", "right")
 
 	/** Maps legacy native theme values to the six LNReader presets once, without resetting custom colors. */
@@ -57,7 +61,7 @@ internal object NovelTextSettings {
 		val preset = getInt("theme", 0)
 		val base = when {
 			preset in 1..palettes.size -> palettes[preset - 1].let { it.background to it.foreground }
-			else -> if (dark) "#181818" to "#E6E6E6" else "#FFFFFF" to "#222222"
+			else -> autoPalette(dark).let { it.background to it.foreground }
 		}
 		return (getString("backgroundColor", null) ?: base.first) to (getString("textColor", null) ?: base.second)
 	}

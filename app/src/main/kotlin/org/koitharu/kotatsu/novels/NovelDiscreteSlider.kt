@@ -11,7 +11,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlin.math.roundToInt
 
-/** Dotted, discrete typography slider modeled after LNReader's showStops slider. */
+/** Discrete typography slider with a clear split between the filled and unfilled track. */
 internal class NovelDiscreteSlider(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 	private val density = resources.displayMetrics.density
 	private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -35,17 +35,15 @@ internal class NovelDiscreteSlider(context: Context, attrs: AttributeSet? = null
 		super.onDraw(canvas)
 		val y = height / 2f
 		val selected = indexFor(value)
-		paint.color = inactive; paint.strokeWidth = 12f * density; paint.strokeCap = Paint.Cap.ROUND
-		canvas.drawLine(left, y, right, y, paint)
-		paint.color = active
 		val thumbX = if (steps <= 1) left else left + (right - left) * selected / (steps - 1)
-		canvas.drawLine(left, y, thumbX, y, paint)
-		paint.color = 0xff292929.toInt(); paint.style = Paint.Style.FILL
-		val dotRadius = if (steps > 40) 1.3f * density else 1.8f * density
-		for (i in 0 until steps) {
-			val x = if (steps <= 1) left else left + (right - left) * i / (steps - 1)
-			canvas.drawCircle(x, y, dotRadius, paint)
-		}
+		val radius = 6f * density
+		val gap = 5f * density
+		val trackStart = left - radius
+		val trackEnd = right + radius
+		paint.color = active
+		if (thumbX - gap > trackStart) canvas.drawRoundRect(trackStart, y - radius, thumbX - gap, y + radius, radius, radius, paint)
+		paint.color = inactive
+		if (thumbX + gap < trackEnd) canvas.drawRoundRect(thumbX + gap, y - radius, trackEnd, y + radius, radius, radius, paint)
 		paint.color = active
 		canvas.drawRoundRect(thumbX - 2f * density, y - 18f * density, thumbX + 2f * density, y + 18f * density, 2f * density, 2f * density, paint)
 	}
