@@ -415,6 +415,37 @@ class NovelReaderChapterHandoffTest {
 	}
 
 
+	@Test fun sleepTimerKeepsItsFirstDeadlineAcrossParagraphs(): Unit = runBlocking {
+		hiltRule.inject()
+		val title = "Sleep timer ${System.nanoTime()}"
+		val fixture = File(context.cacheDir, "${title.hashCode()}.epub")
+		var id: String? = null
+		try {
+			writeShortFixture(fixture, title)
+			novels.importEpub(Uri.fromFile(fixture))
+			val book = novels.store.list().single { it.book.title == title }
+			id = book.id
+			ActivityScenario.launch<NovelReaderActivity>(Intent(context, NovelReaderActivity::class.java).putExtra("book", book.id)).use { scenario ->
+				awaitCondition { scenarioView(scenario) { it.booleanField("documentReady") } }
+				val type = NovelReaderActivity::class.java
+				val minutes = type.getDeclaredField("sleepMinutes").apply { isAccessible = true }
+				val deadline = type.getDeclaredField("sleepDeadline").apply { isAccessible = true }
+				val schedule = type.getDeclaredMethod("scheduleSleep", Boolean::class.javaPrimitiveType).apply { isAccessible = true }
+				var first = 0L
+				scenario.onActivity { minutes.setInt(it, 10); schedule.invoke(it, true); first = deadline.getLong(it) }
+				assertTrue("Starting speech sets a deadline", first > SystemClock.elapsedRealtime())
+				SystemClock.sleep(300)
+				scenario.onActivity { schedule.invoke(it, true); assertEquals("The next paragraph keeps it", first, deadline.getLong(it)) }
+				// Move the deadline into the past, as if the time ran out during a paragraph.
+				scenario.onActivity { deadline.setLong(it, SystemClock.elapsedRealtime() - 1L); schedule.invoke(it, true) }
+				awaitCondition { scenarioView(scenario) { minutes.getInt(it) == 0 && deadline.getLong(it) == 0L } }
+			}
+		} finally {
+			id?.let(novels.store::delete)
+			fixture.delete()
+		}
+	}
+
 	@Test fun verticalSeekbarDisablesOnShortChapter(): Unit = runBlocking {
 		hiltRule.inject()
 		val title = "Short seekbar ${System.nanoTime()}"

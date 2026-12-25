@@ -95,4 +95,15 @@
 	<string name="series_name">Series name</string>
 	<string name="novel_series_volume">Series volume</string>
 	<string name="novel_series_select">Select an existing series</string>
+	<string name="novel_search_whole_book">Search whole book</string>
+	<string name="novel_searching_book">Searching the book…</string>
+	<string name="novel_book_search_results">Results for “%1$s”</string>
+	<string name="novel_book_search_empty">“%1$s” is not in this book.</string>
+	<plurals name="novel_matches">
+		<item quantity="one">%1$d match</item>
+		<item quantity="other">%1$d matches</item>
+	</plurals>
+	<string name="novel_open_link">Open this link?</string>
+	<string name="novel_open">Open</string>
+	<string name="novel_no_link_app">No app can open this link</string>
 </resources>

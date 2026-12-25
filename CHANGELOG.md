@@ -1,13 +1,27 @@
-# Unreleased — Build 2069
+# Roveli 1.0.1 — Build 2070
 
-- Extend Library appearance preferences to shared book, comic and manga lists.
-- Add cover Fit/Fill scaling, four corner styles and optional grid titles, with backward-compatible defaults.
-- Add a live preview using the shared library item layouts and reuse progress and badge preferences.
-- Apply the selected list mode and cover styling to series collections and their books.
-- Add progress and accessible item names to compact list rows.
-- Correct inherited appearance labels and clarify saved books and comics terminology.
-- Use neutral default appearance labels where older locale overrides still described the library as manga-only.
-- Add screenshots and notes for the new appearance options in [Library appearance](docs/LIBRARY_APPEARANCE.md).
+## New
+
+- Search the whole book from the reader menu. Results show each chapter with its number of matches.
+- Web links in a book now ask before opening in your browser.
+- Text size, line height and padding changes show on the page while you make them. The settings sheet opens at half height and no longer dims the page.
+- An "Auto" page color follows the app theme, and the selected color is clearly marked.
+- Library cover, corner, title and layout options apply across books, comics and series. See [Library appearance](docs/LIBRARY_APPEARANCE.md).
+
+## Fixed
+
+- Footnotes and cross-references open at the right passage instead of the chapter's last position. Back returns to where you were.
+- The sleep timer now stops reading aloud. Before, it restarted at every paragraph.
+- Read aloud no longer repeats quoted passages, skips repeated lines, or keeps reading the previous chapter after you change chapters.
+- Holding a volume button to scroll no longer changes the media volume.
+- Paged reading stops on whole pages, supports edge taps, moves to the next chapter after the last page and shows search matches.
+- The chapter name in the reader's top bar is no longer cut off, and search text no longer overlaps the page.
+- A damaged backup is rejected before it changes your library, and two restores can no longer run at once.
+
+## Changed
+
+- Backups no longer restore your community identity. Set it up again after restoring on a new device.
+- Releases now use a version and file name that the in-app update check can find. Versions before 1.0.1 need this update installed from the release page or the in-app prompt.
 
 ## Roveli 1.0.0 Preview 2 — Build 2067
 
@@ -26,6 +40,6 @@ Roveli brings your personal EPUB and comic library, reader customization and rea
 - **Insights:** review reading time and activity, and track goals and streaks.
 - **Reading Companion:** choose progress reminders, milestones, recaps and series continuation, with quiet hours, snooze and lock-screen privacy controls.
 
-The published preview uses version 1.0.0, build 2067. See the [build guide](docs/BUILDING.md) and [known issues](docs/KNOWN_ISSUES.md) for compatibility and signing details.
+See the [build guide](docs/BUILDING.md) and [known issues](docs/KNOWN_ISSUES.md) for compatibility and signing details.
 
 The preview uses the same application ID as the internal test APK. Existing test installs cannot update in place across the signing change. Keep the test installation and its data until migration is verified.

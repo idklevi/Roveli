@@ -15,6 +15,8 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 	var onEdgeTap: ((Int) -> Unit)? = null
 	var onHorizontalSwipe: ((Int) -> Boolean)? = null
 	var onManualTouch: (() -> Unit)? = null
+	/** Paged mode only: page direction (0 settles on the current page) and the scroll offset before the drag. */
+	var onPageGesture: ((Int, Int) -> Unit)? = null
 	var lineGuideEnabled: Boolean = false
 	var onLineGuideTap: ((String) -> Unit)? = null
 	var onLineGuideGestureEnd: (() -> Unit)? = null
@@ -28,6 +30,8 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 	private var lineGuideNavigationGeneration = 0
 	private var startX = 0f
 	private var startY = 0f
+	private var startScrollX = 0
+	private var pageAnimator: android.animation.ValueAnimator? = null
 	private var tap = false
 	private var tapZone = 0
 	private val slop = ViewConfiguration.get(context).scaledTouchSlop
@@ -38,6 +42,8 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 				onManualTouch?.invoke()
 				startX = event.x
 				startY = event.y
+				startScrollX = scrollX
+				pageAnimator?.cancel()
 				tap = true
 				tapZone = when {
 					startX < width * .2f -> -1
@@ -60,6 +66,15 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 			} else 0
 		} else 0
 		val handled = super.onTouchEvent(event)
+		if (pagedReading && event.actionMasked == MotionEvent.ACTION_UP && !tap) {
+			val deltaX = event.x - startX
+			val isPageDrag = abs(deltaX) > 48 * resources.displayMetrics.density && abs(deltaX) > abs(event.y - startY) * 2
+			// The end of a chapter does not scroll, so leaving it takes a longer, deliberate swipe.
+			if (scrollX != startScrollX || direction != 0) {
+				onPageGesture?.invoke(if (!isPageDrag) 0 else if (deltaX < 0) 1 else -1, startScrollX)
+				return true
+			}
+		}
 		if (direction != 0 && hitTestResult?.type == HitTestResult.UNKNOWN_TYPE && onHorizontalSwipe?.invoke(direction) == true) return true
 		if (toggle && lineGuideEnabled) {
 			val density = resources.displayMetrics.density
@@ -113,6 +128,43 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 		if (pagedReading) {
 			if (animated) flingScroll((destination - scrollX) * 4, 0) else scrollTo(destination, 0)
 		} else if (animated) flingScroll(0, (destination - scrollY) * 4) else scrollTo(0, destination)
+	}
+
+	/** Scrolls to a whole page beside [fromScrollX]. Returns false when there is no page in that direction. */
+	fun scrollToPage(direction: Int, fromScrollX: Int, animated: Boolean): Boolean {
+		val range = readingRange()
+		// Column widths are rounded, so measure a page from the whole range to avoid drifting.
+		val lastPage = if (width == 0) 0 else Math.round(range.toFloat() / width)
+		val pageWidth = if (lastPage == 0) 0f else range.toFloat() / lastPage
+		val current = if (pageWidth == 0f) 0 else Math.round(fromScrollX / pageWidth)
+		val target = current + direction
+		if (target !in 0..lastPage) return false
+		val destination = Math.round(target * pageWidth)
+		pageAnimator?.cancel()
+		flingScroll(0, 0)
+		if (!animated) scrollTo(destination, 0) else {
+			pageAnimator = android.animation.ValueAnimator.ofInt(scrollX, destination).apply {
+				duration = 200L
+				addUpdateListener { scrollTo(it.animatedValue as Int, 0) }
+				start()
+			}
+		}
+		return true
+	}
+
+	fun scrollToAnchor(anchor: String, onDone: () -> Unit) {
+		val id = org.json.JSONObject.quote(anchor)
+		evaluateJavascript("""(function(){var e=document.getElementById($id)||document.getElementsByName($id)[0];if(!e)return false;
+			var r=e.getBoundingClientRect();
+			if($pagedReading)window.scrollTo(Math.floor((r.left+scrollX+1)/innerWidth)*innerWidth,0);
+			else window.scrollTo(0,Math.max(0,r.top+scrollY-innerHeight*.15));return true})()""") {
+			postOnAnimation { postOnAnimation(onDone) }
+		}
+	}
+
+	override fun onDetachedFromWindow() {
+		pageAnimator?.cancel()
+		super.onDetachedFromWindow()
 	}
 
 	fun setChapterStartInset(inset: Int): Boolean {

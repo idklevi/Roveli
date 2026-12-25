@@ -39,10 +39,12 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.text.HtmlCompat
+import androidx.core.text.inSpans
 import androidx.core.content.IntentCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
@@ -134,13 +136,24 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	private var speech: TextToSpeech? = null
 	private var speechReady = false
 	private var sleepMinutes = 0
-	private val stopSpeech = Runnable { stopTtsPlayback() }
+	private var sleepDeadline = 0L
+	private val stopSpeech = Runnable {
+		sleepMinutes = 0
+		stopTtsPlayback()
+	}
 	private var ttsParagraphs: List<String> = emptyList()
 	private var ttsParagraph = 0
 	private var ttsSegments: List<String> = emptyList()
 	private var ttsSegment = 0
 	private var ttsPlaying = false
 	private var speakWhenLoaded = false
+	private var pendingAnchor: String? = null
+	private var pendingSearch: String? = null
+	private var bookSearchJob: kotlinx.coroutines.Job? = null
+	/** Where a followed link was tapped, and where it led. Back returns while the reader is still near it. */
+	private var linkOrigin: LinkOrigin? = null
+
+	private class LinkOrigin(val chapter: Int, val position: Float, val targetChapter: Int, var landing: Int? = null)
 	private val autoScrollHandler = Handler(Looper.getMainLooper())
 	private val autoScrollTick = object : Runnable {
 		override fun run() {
@@ -195,7 +208,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		viewBinding.text.onEdgeTap = { direction ->
 			if (documentReady && !controlsVisible) {
 				when (store.settings().getInt("edgeTap", 0)) {
-					1 -> viewBinding.text.scrollBy(0, direction * (viewBinding.text.height * .85f).roundToInt())
+					1 -> if (viewBinding.text.pagedReading) turnPage(direction)
+					else viewBinding.text.scrollBy(0, direction * (viewBinding.text.height * .85f).roundToInt())
 					2 -> move(direction)
 				}
 			}
@@ -239,16 +253,11 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		viewBinding.text.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateProgress() }
 		viewBinding.text.onHorizontalSwipe = { direction ->
 			when {
-				viewBinding.text.pagedReading -> {
-					val target = (viewBinding.text.scrollX + direction * viewBinding.text.width).coerceIn(0, viewBinding.text.readingRange())
-					if (store.settings().getBoolean("pageReaderDisableAnimation", false)) viewBinding.text.scrollTo(target, 0)
-					else viewBinding.text.flingScroll((target - viewBinding.text.scrollX) * 4, 0)
-					true
-				}
 				store.settings().getBoolean("swipeGestures", false) -> { move(direction); true }
 				else -> false
 			}
 		}
+		viewBinding.text.onPageGesture = { direction, fromScrollX -> turnPage(direction, fromScrollX) }
 		viewBinding.text.onManualTouch = {
 			if (::item.isInitialized && store.settings().getBoolean("autoScroll", false)) {
 				store.settings().edit().putBoolean("autoScroll", false).apply()
@@ -273,6 +282,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 					viewBinding.chapterDrawer.isVisible -> closeChapters()
 					searchMode -> closeChapterSearch()
 					controlsVisible -> showControls(false)
+					returnFromLink() -> Unit
 					else -> finish()
 				}
 			}
@@ -303,7 +313,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 					item.book.chapters.indexOfFirst { entry -> NovelLibraryRepository.chapterId(id, entry.path) == chapterId }
 						.takeIf { index -> index >= 0 }
 				}
-				val initialChapter = savedInstanceState?.getInt("chapter") ?: localResumeChapter ?: requestedIndex ?: store.chapter(id)
+				val initialChapter = (savedInstanceState?.getInt("chapter") ?: localResumeChapter ?: requestedIndex ?: store.chapter(id))
+					.coerceIn(item.book.chapters.indices)
 				val scroll = when {
 					state != null -> state.scroll.takeIf { it >= 0 }
 					localResumeChapter != null -> null
@@ -416,6 +427,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		ttsPlaying = false
 		abandonTtsFocus()
 		viewBinding.text.removeCallbacks(stopSpeech)
+		sleepDeadline = 0L
 		super.onPause()
 	}
 
@@ -499,22 +511,32 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	}
 
 	override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-		if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-			if (!::item.isInitialized || event?.repeatCount != 0) return false
-			val settings = store.settings()
-			if (settings.getBoolean("useVolumeButtons", false)) {
-				val invert = viewBinding.text.pagedReading && settings.getBoolean("pageReaderInvertVolumeButtons", false)
-				val direction = (if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) -1 else 1) * if (invert) -1 else 1
-				val delta = (viewBinding.text.height * .7f).roundToInt().coerceAtLeast(80) * direction
-				if (viewBinding.text.pagedReading) viewBinding.text.scrollBy(delta, 0) else viewBinding.text.scrollBy(0, delta)
-				return true
+		if (!isReaderVolumeKey(keyCode)) return super.onKeyDown(keyCode, event)
+		val settings = store.settings()
+		val direction = if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) -1 else 1
+		val isFirstPress = event == null || event.repeatCount == 0
+		when {
+			!settings.getBoolean("useVolumeButtons", false) -> if (isFirstPress) move(direction)
+			viewBinding.text.pagedReading -> if (isFirstPress) {
+				turnPage(if (settings.getBoolean("pageReaderInvertVolumeButtons", false)) -direction else direction)
 			}
-			if (settings.getBoolean("volumeChapters", false)) {
-				move(if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) -1 else 1)
-				return true
-			}
+			else -> viewBinding.text.scrollBy(0, (viewBinding.text.height * .7f).roundToInt().coerceAtLeast(80) * direction)
 		}
-		return super.onKeyDown(keyCode, event)
+		return true
+	}
+
+	/** The key's release must be handled too, or Android also changes the media volume. */
+	override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean =
+		isReaderVolumeKey(keyCode) || super.onKeyUp(keyCode, event)
+
+	private fun isReaderVolumeKey(keyCode: Int): Boolean =
+		(keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) && ::item.isInitialized &&
+			(store.settings().getBoolean("useVolumeButtons", false) || store.settings().getBoolean("volumeChapters", false))
+
+	/** Turns one whole page, moving to the neighbouring chapter from the first or last page. */
+	private fun turnPage(direction: Int, fromScrollX: Int = viewBinding.text.scrollX) {
+		if (!documentReady) return
+		if (!viewBinding.text.scrollToPage(direction, fromScrollX, !store.settings().getBoolean("pageReaderDisableAnimation", false))) move(direction)
 	}
 
 	override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -524,6 +546,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		}
 		menu.add(0, BOOKMARK, 1, R.string.novel_bookmark).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 
+		menu.add(0, SEARCH_BOOK, 2, R.string.novel_search_whole_book)
 		menu.add(0, SPEAK, 2, R.string.novel_tts)
 		menu.add(0, STOP, 3, R.string.novel_stop_tts)
 		menu.add(0, TIMER, 4, R.string.novel_sleep_timer)
@@ -541,6 +564,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			setTitle(if (loaded && isBookmarked(chapter)) R.string.novel_remove_bookmark else R.string.novel_bookmark)
 		}
 		menu.findItem(SEARCH)?.isEnabled = loaded && documentReady
+		menu.findItem(SEARCH_BOOK)?.isEnabled = loaded && documentReady
 		menu.findItem(LINE_GUIDE)?.apply {
 			isEnabled = loaded && documentReady
 			setTitle(if (store.settings().getBoolean("lineGuideEnabled", false)) "Turn Line Guide off" else "Turn Line Guide on")
@@ -559,6 +583,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	override fun onOptionsItemSelected(item: MenuItem): Boolean {
 		return when (item.itemId) {
 			SEARCH -> { if (searchMode) closeChapterSearch() else openChapterSearch(); true }
+			SEARCH_BOOK -> { showBookSearch(); true }
 			LINE_GUIDE -> {
 				val enabled = !store.settings().getBoolean("lineGuideEnabled", false)
 				store.settings().edit().putBoolean("lineGuideEnabled", enabled).apply()
@@ -656,6 +681,12 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		ttsPlaying = false
 		abandonTtsFocus()
 		viewBinding.text.removeCallbacks(stopSpeech)
+		if (!speakWhenLoaded) sleepDeadline = 0L
+		// Otherwise Play would keep reading the chapter that was just left.
+		ttsParagraphs = emptyList()
+		ttsParagraph = 0
+		pendingAnchor = null
+		pendingSearch = null
 		chapter = index.coerceIn(item.book.chapters.indices)
 		documentReady = false
 		viewBinding.text.alpha = 0f
@@ -679,12 +710,14 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		val archive = store.file(item.id)
 		viewBinding.text.webViewClient = object : WebViewClient() {
 			override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-				val path = request.url.path?.removePrefix("/") ?: return true
-				if (request.url.host == ORIGIN && request.url.scheme == "https" && request.isForMainFrame) {
-					val next = item.book.chapters.indexOfFirst { it.path == path }
-					if (next >= 0 && next != chapter) load(next)
-					return next != chapter || request.url.fragment == null
+				if (!request.isForMainFrame) return true
+				if (request.url.host != ORIGIN || request.url.scheme != "https") {
+					if (request.hasGesture()) confirmExternalLink(request.url)
+					return true
 				}
+				val path = request.url.path?.removePrefix("/") ?: return true
+				val target = item.book.chapters.indexOfFirst { it.path == path }
+				if (target >= 0) followLink(target, request.url.fragment?.takeIf(String::isNotEmpty))
 				return true
 			}
 
@@ -735,6 +768,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 								invalidateOptionsMenu()
 								viewBinding.text.evaluateJavascript(searchScript) {
 									if (isDestroyed || documentGeneration != generation) return@evaluateJavascript
+									if (searchMode) runChapterSearch(viewBinding.searchQuery.text.toString())
 									viewBinding.text.evaluateJavascript(lineGuideScript) {
 										if (isDestroyed || documentGeneration != generation) return@evaluateJavascript
 										viewBinding.text.lineGuideEnabled = store.settings().getBoolean("lineGuideEnabled", false)
@@ -754,6 +788,16 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 								}
 								persist()
 								if (speakWhenLoaded) { speakWhenLoaded = false; speak() }
+								if (pendingAnchor != null || pendingSearch != null || viewBinding.text.pagedReading) {
+									// Wait for the page's own position restore, which would undo an earlier jump.
+									viewBinding.text.postDelayed({
+										if (isDestroyed || documentGeneration != generation) return@postDelayed
+										// A saved position can fall between two pages.
+										if (viewBinding.text.pagedReading) viewBinding.text.scrollToPage(0, viewBinding.text.scrollX, false)
+										pendingAnchor?.let { anchor -> pendingAnchor = null; scrollToAnchor(anchor) }
+										pendingSearch?.let { query -> pendingSearch = null; openChapterSearch(query) }
+									}, 350L)
+								}
 							}
 						}
 					}
@@ -762,6 +806,127 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		}
 		viewBinding.text.loadUrl(url)
 		invalidateOptionsMenu()
+	}
+
+	private fun followLink(target: Int, anchor: String?) {
+		// The tap on a link can also count as a tap on the page, which shows the controls.
+		if (!searchMode) showControls(false)
+		if (anchor == null) {
+			linkOrigin = null
+			if (target != chapter) load(target)
+			return
+		}
+		linkOrigin = LinkOrigin(chapter, position(), target)
+		if (target == chapter) scrollToAnchor(anchor) else {
+			load(target, 0f)
+			pendingAnchor = anchor
+		}
+	}
+
+	private fun scrollToAnchor(anchor: String) {
+		val generation = documentGeneration
+		viewBinding.text.scrollToAnchor(anchor) {
+			if (!isDestroyed && documentGeneration == generation) {
+				linkOrigin?.landing = if (viewBinding.text.pagedReading) viewBinding.text.scrollX else viewBinding.text.scrollY
+				updateProgress()
+			}
+		}
+	}
+
+	/** Returns from a footnote or cross-reference, unless the reader has since moved on from it. */
+	private fun returnFromLink(): Boolean {
+		val origin = linkOrigin ?: return false
+		linkOrigin = null
+		val landing = origin.landing ?: return false
+		val text = viewBinding.text
+		val moved = kotlin.math.abs((if (text.pagedReading) text.scrollX else text.scrollY) - landing)
+		if (!documentReady || chapter != origin.targetChapter || moved > 2 * (if (text.pagedReading) text.width else text.height)) return false
+		if (origin.chapter == chapter) text.scrollToFraction(origin.position) else load(origin.chapter, origin.position)
+		return true
+	}
+
+	private fun confirmExternalLink(uri: Uri) {
+		if (uri.scheme?.lowercase() !in setOf("http", "https", "mailto")) return
+		if (!searchMode) showControls(false)
+		MaterialAlertDialogBuilder(this).setTitle(R.string.novel_open_link).setMessage(uri.toString())
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(R.string.novel_open) { _, _ ->
+				if (!router.openExternalBrowser(uri.toString())) toast(R.string.novel_no_link_app)
+			}.show()
+	}
+
+	private fun showBookSearch() {
+		val padding = (24 * resources.displayMetrics.density).roundToInt()
+		val input = EditText(this).apply {
+			hint = getString(R.string.novel_search_whole_book)
+			setSingleLine()
+			imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+			setText(viewBinding.searchQuery.text)
+			setSelection(text.length)
+		}
+		val container = android.widget.FrameLayout(this).apply { setPadding(padding, 0, padding, 0); addView(input) }
+		val dialog = MaterialAlertDialogBuilder(this).setTitle(R.string.novel_search_whole_book).setView(container)
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(R.string.search) { _, _ -> searchBook(input.text.toString().trim()) }
+			.create()
+		input.setOnEditorActionListener { _, _, _ ->
+			dialog.dismiss()
+			searchBook(input.text.toString().trim())
+			true
+		}
+		dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+		dialog.show()
+		input.requestFocus()
+	}
+
+	private fun searchBook(query: String) {
+		if (query.isEmpty()) return
+		val book = item
+		bookSearchJob?.cancel()
+		val progress = MaterialAlertDialogBuilder(this).setMessage(R.string.novel_searching_book)
+			.setNegativeButton(android.R.string.cancel, null)
+			.setOnDismissListener { bookSearchJob?.cancel() }.create()
+		bookSearchJob = lifecycleScope.launch {
+			progress.show()
+			val hits = withContext(Dispatchers.IO) {
+				runCatching {
+					ZipFile(store.file(book.id)).use { archive ->
+						EpubText.search(archive, book.book, query, { zip, path -> chapterHtml(zip, path) }) { coroutineContext[kotlinx.coroutines.Job]?.isActive != false }
+					}
+				}.getOrDefault(emptyList())
+			}
+			ensureActive()
+			progress.setOnDismissListener(null)
+			progress.dismiss()
+			showBookSearchResults(query, hits)
+		}
+	}
+
+	private fun showBookSearchResults(query: String, hits: List<EpubSearchHit>) {
+		val dialog = MaterialAlertDialogBuilder(this)
+		if (hits.isEmpty()) {
+			dialog.setTitle(R.string.nothing_found).setMessage(getString(R.string.novel_book_search_empty, query))
+				.setPositiveButton(android.R.string.ok, null).show()
+			return
+		}
+		val rows = hits.map { hit ->
+			androidx.core.text.buildSpannedString {
+				inSpans(android.text.style.StyleSpan(android.graphics.Typeface.BOLD)) { append(item.book.chapters[hit.chapter].title) }
+				append("  ")
+				append(resources.getQuantityString(R.plurals.novel_matches, hit.matches, hit.matches))
+				append("\n")
+				inSpans(android.text.style.RelativeSizeSpan(.85f)) { append(hit.snippet) }
+			}
+		}
+		val adapter = android.widget.ArrayAdapter<CharSequence>(this, R.layout.item_novel_search_result, rows)
+		dialog.setTitle(getString(R.string.novel_book_search_results, query)).setAdapter(adapter) { _, which ->
+			val target = hits[which].chapter
+			linkOrigin = null
+			if (target == chapter && documentReady) openChapterSearch(query) else {
+				load(target, 0f)
+				pendingSearch = query
+			}
+		}.setNegativeButton(android.R.string.cancel, null).show()
 	}
 
 	private fun isBookmarked(index: Int): Boolean =
@@ -926,11 +1091,18 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		invalidateOptionsMenu()
 	}
 
-	private fun openChapterSearch() {
+	private fun openChapterSearch() = openChapterSearch(null)
+
+	private fun openChapterSearch(query: String?) {
 		pauseReadingSession()
 		searchMode = true
 		showControls(true)
 		invalidateOptionsMenu()
+		if (query != null) {
+			// Opened from a result: show the match rather than the keyboard.
+			viewBinding.searchQuery.setText(query)
+			return
+		}
 		viewBinding.searchQuery.requestFocus()
 		showSearchKeyboard()
 	}
@@ -1208,6 +1380,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		MaterialAlertDialogBuilder(this).setTitle(R.string.novel_sleep_timer)
 			.setSingleChoiceItems(labels.toTypedArray(), options.indexOf(sleepMinutes)) { dialog, which ->
 				sleepMinutes = options[which]
+				sleepDeadline = 0L
 				scheduleSleep()
 				dialog.dismiss()
 			}.setNegativeButton(android.R.string.cancel, null).show()
@@ -1216,7 +1389,10 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	private fun scheduleSleep(starting: Boolean = false) {
 		viewBinding.text.removeCallbacks(stopSpeech)
 		if (sleepMinutes > 0 && (starting || speech?.isSpeaking == true)) {
-			viewBinding.text.postDelayed(stopSpeech, sleepMinutes * 60_000L)
+			val now = SystemClock.elapsedRealtime()
+			// Every paragraph and chapter reaches this point, so keep counting down to the first deadline.
+			if (sleepDeadline == 0L) sleepDeadline = now + sleepMinutes * 60_000L
+			viewBinding.text.postDelayed(stopSpeech, (sleepDeadline - now).coerceAtLeast(0L))
 		}
 	}
 
@@ -1227,9 +1403,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		lifecycleScope.launch {
 			val paragraphs = withContext(Dispatchers.IO) {
 				runCatching {
-					val body = org.jsoup.Jsoup.parse(chapterHtml(archive, path)).body()
-					body.select("p,h1,h2,h3,h4,h5,h6,blockquote,li").map { it.text().trim() }.filter(String::isNotBlank).distinct()
-						.ifEmpty { listOf(body.text().trim()).filter(String::isNotBlank) }
+					EpubText.paragraphs(org.jsoup.Jsoup.parse(chapterHtml(archive, path)).body())
 				}.getOrDefault(emptyList())
 			}
 			if (paragraphs.isEmpty() || item.book.chapters[chapter].path != path) return@launch
@@ -1305,6 +1479,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		if (!ttsPlaying) return
 		ttsPlaying = false
 		speech?.stop()
+		viewBinding.text.removeCallbacks(stopSpeech)
+		sleepDeadline = 0L
 		abandonTtsFocus()
 	}
 
@@ -1312,6 +1488,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		ttsPlaying = false
 		speech?.stop()
 		viewBinding.text.removeCallbacks(stopSpeech)
+		sleepDeadline = 0L
 		abandonTtsFocus()
 	}
 
@@ -1379,7 +1556,9 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	private fun moveTtsParagraph(delta: Int) {
 		if (ttsParagraphs.isEmpty()) { speak(); return }
 		val wasPlaying = ttsPlaying
+		val deadline = sleepDeadline
 		pauseTtsPlayback()
+		if (wasPlaying) sleepDeadline = deadline
 		ttsParagraph = (ttsParagraph + delta).coerceIn(0, ttsParagraphs.lastIndex)
 		viewBinding.text.scrollToFraction(ttsParagraph.toFloat() / ttsParagraphs.size)
 		updateProgress()
@@ -1424,6 +1603,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		const val ACTIVITY = 7
 		const val SEARCH = 8
 		const val LINE_GUIDE = 9
+		const val SEARCH_BOOK = 10
 		const val MAX_CHAPTER = 8L * 1024 * 1024
 
 		fun blocked() = WebResourceResponse("text/plain", "UTF-8", 404, "Not found", emptyMap(),

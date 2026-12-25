@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/assets/banners/readme-editorial.webp" width="760" alt="Roveli — Your stories, one place. The original green monster alongside Roveli’s Android library and EPUB reader."></p>
 
-**[Download Roveli for Android](https://github.com/idklevi/Roveli/releases/download/v1.0.0-preview.2/Roveli-v1.0.0.apk)** · Preview 2 APK
+**[Download Roveli for Android](https://github.com/idklevi/Roveli/releases/download/v1.0.1/Roveli-v1.0.1.apk)** · Version 1.0.1
 
-[Release notes](https://github.com/idklevi/Roveli/releases/tag/v1.0.0-preview.2) · [Screenshots](docs/SCREENSHOTS.md) · [Getting started](docs/GETTING_STARTED.md)
+[Release notes](https://github.com/idklevi/Roveli/releases/tag/v1.0.1) · [Screenshots](docs/SCREENSHOTS.md) · [Getting started](docs/GETTING_STARTED.md)
 
-Build 2068 source work adds shared library cover and layout preferences. See the [appearance guide and emulator screenshots](docs/LIBRARY_APPEARANCE.md). Build 2068 is not published yet; the download below remains Preview 2, build 2067.
+Version 1.0.1 adds whole-book search, working footnote links and library cover and layout options. See the [changelog](CHANGELOG.md) and the [appearance guide](docs/LIBRARY_APPEARANCE.md).
 
 Roveli is a free, open-source Android reader for EPUBs and comics. Build a personal library, read offline, and return to the passage or page where you left off.
 
@@ -34,7 +34,7 @@ From a file manager or another app, use **Open with Roveli** to start a single E
 
 ## Install and update
 
-Preview 2 is production-signed and reports version **1.0.0**, build **2067**. It supports **Android 6.0 (API 23) or later** on **ARM64 and ARMv7**. Android may ask you to allow installation from the app that opens the APK.
+Version **1.0.1** is build **2070** and is signed with the same certificate as the earlier previews, so it installs over them. It supports **Android 6.0 (API 23) or later** on **ARM64 and ARMv7**. Android may ask you to allow installation from the app that opens the APK.
 
 Internal test builds use a different certificate. Keep your existing installation until you have reviewed the [backup and migration guide](docs/BACKUP_AND_MIGRATION.md). See [known issues](docs/KNOWN_ISSUES.md) and the [build guide](docs/BUILDING.md).
 

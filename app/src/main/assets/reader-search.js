@@ -71,6 +71,12 @@
   function reveal() {
     if (active >= 0 && matches[active]) {
       var mark = matches[active];
+      if (document.documentElement.scrollWidth > window.innerWidth * 1.5) {
+        // Paged reading lays the chapter out sideways.
+        var page = Math.floor((mark.getBoundingClientRect().left + window.pageXOffset + 1) / window.innerWidth);
+        window.scrollTo(page * window.innerWidth, 0);
+        return;
+      }
       var top = mark.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - window.innerHeight * 0.4;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }

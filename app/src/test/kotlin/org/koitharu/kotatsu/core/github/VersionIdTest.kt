@@ -54,11 +54,7 @@ class VersionIdTest {
 
 	@Test
 	fun testCurrentVersion() {
-		val expected = if (BuildConfig.VERSION_NAME == "1.0.0-preview.1") {
-			VersionId(1, 0, 0, "preview", 1, listOf("preview", "1"))
-		} else {
-			VersionId("1.0.0")
-		}
+		val expected = VersionId("1.0.1")
 		assertEquals(expected, parseReleaseVersion(BuildConfig.VERSION_NAME))
 	}
 }
