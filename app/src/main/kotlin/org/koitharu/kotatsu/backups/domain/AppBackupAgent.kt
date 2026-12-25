@@ -10,6 +10,7 @@ import androidx.annotation.VisibleForTesting
 import com.google.common.io.ByteStreams
 import kotlinx.coroutines.runBlocking
 import org.koitharu.kotatsu.backups.data.BackupRepository
+import org.koitharu.kotatsu.backups.data.RestoreAdmission
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.explore.data.MangaSourcesRepository
@@ -37,19 +38,7 @@ class AppBackupAgent : BackupAgent() {
 		newState: ParcelFileDescriptor?
 	) = Unit
 
-	/**
-	 * The community identity travels with the automatic backup.
-	 *
-	 * It already did, incidentally: `backup_content.xml` and `backup_rules.xml` both include every
-	 * SharedPreferences file, and `super.onFullBackup` honours that - so the key rode along in
-	 * `community.xml` whether or not anyone intended it. Passing [CommunitySettings] here makes the
-	 * agent's own archive carry it as well, so the two restore paths agree instead of one silently
-	 * doing more than the other.
-	 *
-	 * The trade is deliberate and worth naming: the key leaves the device through Google's backup
-	 * transport. That is the price of comments and ratings surviving a phone that was lost rather than
-	 * replaced on purpose.
-	 */
+	/** Platform backup rules still include community preferences; the custom archive omits identity. */
 	override fun onFullBackup(data: FullBackupDataOutput) {
 		super.onFullBackup(data)
 		val file = createBackupFile(
@@ -87,6 +76,7 @@ class AppBackupAgent : BackupAgent() {
 	) {
 		if (destination?.name?.endsWith(".bk.zip") == true) {
 			restoreBackupFile(
+				applicationContext,
 				data.fileDescriptor,
 				size,
 				BackupRepository(
@@ -123,14 +113,17 @@ class AppBackupAgent : BackupAgent() {
 	}
 
 	@VisibleForTesting
-	fun restoreBackupFile(fd: FileDescriptor, size: Long, repository: BackupRepository) {
+	fun restoreBackupFile(context: Context, fd: FileDescriptor, size: Long, repository: BackupRepository) {
 		ZipInputStream(ByteStreams.limit(FileInputStream(fd), size)).use { input ->
 			val sections = EnumSet.allOf(BackupSection::class.java)
 			// managed externally
 			sections.remove(BackupSection.SETTINGS)
 			sections.remove(BackupSection.SETTINGS_READER_GRID)
+			sections.remove(BackupSection.IDENTITY)
 			runBlocking {
-				repository.restoreBackup(input, sections, null)
+				RestoreAdmission.withLock(context) {
+					repository.restoreBackup(input, sections, null)
+				}
 			}
 		}
 	}

@@ -42,6 +42,26 @@ class RestoreDatabaseSectionsTest {
 
 	@Before fun setUp() = hiltRule.inject()
 
+	@Test fun malformedSelectedMetadataFailsPreflightWithoutDatabaseWrites() {
+		val context = InstrumentationRegistry.getInstrumentation().targetContext
+		val database = Room.inMemoryDatabaseBuilder(context, MangaDatabase::class.java).build()
+		try {
+			val repository = BackupRepository(database, settings, tapGrid, sources, filters)
+			val archive = ByteArrayOutputStream().also { output ->
+				ZipOutputStream(output).use { zip ->
+					zip.putNextEntry(ZipEntry(BackupSection.HISTORY.entryName))
+					zip.write("[{malformed".toByteArray())
+					zip.closeEntry()
+				}
+			}.toByteArray()
+			try {
+				ZipInputStream(ByteArrayInputStream(archive)).use { repository.validateRestoreSections(it, setOf(BackupSection.HISTORY)) }
+				throw AssertionError("Malformed metadata passed preflight")
+			} catch (_: kotlinx.serialization.SerializationException) { }
+			assertEquals(0, count(database, "SELECT COUNT(*) FROM history"))
+		} finally { database.close() }
+	}
+
 	@Test fun earlyFailureRollsBackMultipleSelectedSectionsAndMarker() = runTest {
 		val context = InstrumentationRegistry.getInstrumentation().targetContext
 		val database = Room.inMemoryDatabaseBuilder(context, MangaDatabase::class.java).build()

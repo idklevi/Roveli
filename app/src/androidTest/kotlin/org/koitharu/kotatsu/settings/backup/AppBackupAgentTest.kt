@@ -89,7 +89,7 @@ class AppBackupAgentTest {
 		assertNull(historyRepository.getLastOrNull())
 
 		backup.inputStream().use {
-			agent.restoreBackupFile(it.fd, backup.length(), backupRepository)
+			agent.restoreBackupFile(InstrumentationRegistry.getInstrumentation().targetContext, it.fd, backup.length(), backupRepository)
 		}
 
 		assertEquals(category, favouritesRepository.getCategory(category.id))
@@ -112,7 +112,7 @@ class AppBackupAgentTest {
 				}
 			}
 		backup.inputStream().use {
-			agent.restoreBackupFile(it.fd, backup.length(), backupRepository)
+			agent.restoreBackupFile(InstrumentationRegistry.getInstrumentation().targetContext, it.fd, backup.length(), backupRepository)
 		}
 		runTest {
 			assertEquals(6, historyRepository.observeAll().first().size)

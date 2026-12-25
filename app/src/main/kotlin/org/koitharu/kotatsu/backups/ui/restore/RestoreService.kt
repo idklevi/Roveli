@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.backups.data.BackupRepository
+import org.koitharu.kotatsu.backups.data.RestoreAdmission
 import org.koitharu.kotatsu.backups.domain.BackupSection
 import org.koitharu.kotatsu.backups.ui.BaseBackupRestoreService
 import org.koitharu.kotatsu.core.nav.AppRouter
@@ -51,8 +52,9 @@ class RestoreService : BaseBackupRestoreService() {
 		)
 		val source = intent.getStringExtra(AppRouter.KEY_DATA)?.toUriOrNull() ?: throw FileNotFoundException()
 		val sections =
-			requireNotNull(intent.getSerializableExtraCompat<Array<BackupSection>>(AppRouter.KEY_ENTRIES)?.toSet())
-		powerManager.withPartialWakeLock(TAG) {
+			requireNotNull(intent.getSerializableExtraCompat<Array<BackupSection>>(AppRouter.KEY_ENTRIES)?.toSet()) - BackupSection.IDENTITY
+		RestoreAdmission.withLock(this@RestoreService) {
+			powerManager.withPartialWakeLock(TAG) {
 			val progress = MutableStateFlow(Progress.INDETERMINATE)
 			val progressUpdateJob = if (checkNotificationPermission(CHANNEL_ID)) {
 				launch {
@@ -66,6 +68,9 @@ class RestoreService : BaseBackupRestoreService() {
 			val result = try {
 				val validatedAssets = ZipInputStream(contentResolver.openInputStream(source)).use { input ->
 					repository.validateFullBackup(input)
+				}
+				ZipInputStream(contentResolver.openInputStream(source)).use { input ->
+					repository.validateRestoreSections(input, sections)
 				}
 				val assetSummary = if (validatedAssets.isNotEmpty()) {
 					ZipInputStream(contentResolver.openInputStream(source)).use { input ->
@@ -89,6 +94,7 @@ class RestoreService : BaseBackupRestoreService() {
 			}
 			progressUpdateJob?.cancelAndJoin()
 			showResultNotification(source, result)
+			}
 		}
 	}
 

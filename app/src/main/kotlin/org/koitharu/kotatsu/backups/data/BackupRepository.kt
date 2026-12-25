@@ -65,11 +65,7 @@ class BackupRepository @Inject constructor(
     private val tapGridSettings: TapGridSettings,
     private val mangaSourcesRepository: MangaSourcesRepository,
     private val savedFiltersRepository: SavedFiltersRepository,
-    /**
-     * Nullable so [org.koitharu.kotatsu.backups.domain.AppBackupAgent] can keep constructing this by
-     * hand: a backup agent runs in its own process with no Hilt graph. Dagger ignores the default and
-     * injects the real instance; the agent simply omits the identity section.
-     */
+    /** Retained for constructor compatibility with the backup agent; identity restore is disabled. */
     private val communitySettings: CommunitySettings? = null,
     /** Nullable for the same reason: a backup agent's has no Hilt graph, and writes an empty section. */
     private val hiddenImages: HiddenImagesRepository? = null,
@@ -81,11 +77,6 @@ class BackupRepository @Inject constructor(
     @ApplicationContext private val context: Context? = null,
 ) {
 	data class FullBackupSizes(val data: Long, val epub: Long, val manga: Long, val covers: Long, val externalContent: Int)
-
-    private companion object {
-        const val KEY_IDENTITY_SECRET = "secret"
-        const val KEY_IDENTITY_NICKNAME = "nickname"
-    }
 
     private val json = Json {
         allowSpecialFloatingPointValues = true
@@ -273,6 +264,33 @@ class BackupRepository @Inject constructor(
 
 	fun validateFullBackup(input: ZipInputStream) = FullBackupArchive.validate(input)
 
+	/** Parse selected metadata before the legacy service installs any full-backup files. */
+	fun validateRestoreSections(input: ZipInputStream, sections: Set<BackupSection>) {
+		var entry = input.nextEntry
+		while (entry != null) {
+			val section = BackupSection.of(entry)
+			if (section in sections) {
+				when (section) {
+					BackupSection.HISTORY -> input.readJsonArray<HistoryBackup>(serializer()).toList()
+					BackupSection.CATEGORIES -> input.readJsonArray<CategoryBackup>(serializer()).toList()
+					BackupSection.FAVOURITES -> input.readJsonArray<FavouriteBackup>(serializer()).toList()
+					BackupSection.BOOKMARKS -> input.readJsonArray<BookmarkBackup>(serializer()).toList()
+					BackupSection.SOURCES -> input.readJsonArray<SourceBackup>(serializer()).toList()
+					BackupSection.SCROBBLING -> input.readJsonArray<ScrobblingBackup>(serializer()).toList()
+					BackupSection.STATS -> input.readJsonArray<StatisticBackup>(serializer()).toList()
+					BackupSection.SETTINGS, BackupSection.SETTINGS_READER_GRID -> input.readMap()
+					BackupSection.SAVED_FILTERS -> input.readJsonArray<PersistableFilter>(serializer()).toList()
+					BackupSection.HIDDEN_IMAGES -> input.readJsonArray<HiddenImageBackup>(serializer()).toList()
+					BackupSection.NOVEL_SERIES -> input.readJsonArray(org.koitharu.kotatsu.novels.NovelBackupRecord.serializer()).toList()
+					BackupSection.DISMISSED -> input.readJsonArray<DismissedBackup>(serializer()).toList()
+					BackupSection.IDENTITY, BackupSection.INDEX, null -> Unit
+				}
+			}
+			input.closeEntry()
+			entry = input.nextEntry
+		}
+	}
+
 	fun restoreFullBackupAssets(input: ZipInputStream): FullBackupArchive.RestoreSummary {
 		val appContext = requireNotNull(context)
 		val roots = buildMap {
@@ -375,10 +393,7 @@ class BackupRepository @Inject constructor(
                         CompositeResult.success()
                     }
 
-                    BackupSection.IDENTITY -> input.readMap().let {
-                        restoreIdentity(it)
-                        CompositeResult.success()
-                    }
+                    BackupSection.IDENTITY -> CompositeResult.EMPTY // Legacy credentials require reauthentication.
 
                     BackupSection.SETTINGS_READER_GRID -> input.readMap().let {
                         tapGridSettings.upsertAll(it)
@@ -554,26 +569,6 @@ class BackupRepository @Inject constructor(
     private fun OutputStream.write(str: String) = write(str.toByteArray())
 
     private fun InputStream.readString(): String = readBytes().decodeToString()
-
-    /**
-     * Only the key and the nickname. Deliberately not `registered` or `nickname_synced`: those
-     * describe this install's conversation with the server, and a restored device has to introduce
-     * itself again.
-     */
-    private fun restoreIdentity(values: Map<String, Any?>) {
-        val secret = values[KEY_IDENTITY_SECRET] as? String
-        if (secret.isNullOrEmpty()) return
-        val community = communitySettings ?: return
-        if (!community.adoptSecret(secret)) return
-        (values[KEY_IDENTITY_NICKNAME] as? String)?.let { community.nickname = it }
-
-        // A key in the backup is proof this person opted in already and has had a name for months.
-        // Asking both questions again is the restore failing to restore: the account comes back but
-        // the app behaves as though it had never met them. If the backup predates the nickname being
-        // stored, the first sync takes it from the server rather than asking.
-        community.isEnabled = true
-        community.hasSeenOnboarding = true
-    }
 
     private fun dumpSettings(): String {
         val map = settings.getAllValues().toMutableMap()
