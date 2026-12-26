@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.update
 import org.koitharu.kotatsu.parsers.DirectParsersAccess
 import org.koitharu.kotatsu.parsers.ParsersBundle
 import org.koitharu.kotatsu.parsers.core.ParsersBundleImpl
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
@@ -124,7 +125,11 @@ object ActiveParsers {
 	) {
 
 		val working: Set<ParserMangaSource> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-			Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) { it.isBroken })
+			Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) { it.isBroken || it.isTextOnly })
 		}
 	}
 }
+
+/** Sources that deliver chapters as text. The comic reader only shows images, so they are not offered. */
+private val ParserMangaSource.isTextOnly: Boolean
+	get() = contentType == ContentType.NOVEL || contentType == ContentType.BOOK

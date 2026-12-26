@@ -106,4 +106,24 @@
 	<string name="novel_open_link">Open this link?</string>
 	<string name="novel_open">Open</string>
 	<string name="novel_no_link_app">No app can open this link</string>
+	<string name="novel_highlight">Highlight</string>
+	<string name="novel_add_note">Add note</string>
+	<string name="novel_read_from_here">Read from here</string>
+	<string name="novel_highlights">Highlights and notes</string>
+	<string name="novel_highlights_empty">Nothing here yet. Press and hold text in the book, then tap Highlight or Add note.</string>
+	<string name="novel_quote">“%1$s”</string>
+	<string name="novel_note_hint">Write a note</string>
+	<string-array name="novel_highlight_colors">
+		<item>Yellow</item>
+		<item>Green</item>
+		<item>Blue</item>
+		<item>Pink</item>
+	</string-array>
+	<string name="novel_speech_previous">Previous paragraph</string>
+	<string name="novel_speech_next">Next paragraph</string>
+	<string name="novel_speech_play">Resume reading aloud</string>
+	<string name="novel_speech_pause">Pause reading aloud</string>
+	<string name="novel_speech_failed">Speech playback failed</string>
+	<string name="novel_speech_language_unavailable">The selected speech language is unavailable</string>
+	<string name="novel_speech_progress">Paragraph %1$d of %2$d</string>
 </resources>

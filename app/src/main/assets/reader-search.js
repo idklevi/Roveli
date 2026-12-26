@@ -55,6 +55,9 @@
     return out;
   }
 
+  // Search splits and joins text nodes, so highlights have to find their text again.
+  function textChanged() { document.dispatchEvent(new Event('roveli-text-changed')); }
+
   function result() {
     return { query: query, current: active < 0 ? 0 : active + 1, total: matches.length };
   }
@@ -71,10 +74,10 @@
   function reveal() {
     if (active >= 0 && matches[active]) {
       var mark = matches[active];
-      if (document.documentElement.scrollWidth > window.innerWidth * 1.5) {
-        // Paged reading lays the chapter out sideways.
-        var page = Math.floor((mark.getBoundingClientRect().left + window.pageXOffset + 1) / window.innerWidth);
-        window.scrollTo(page * window.innerWidth, 0);
+      if (getComputedStyle(root).overflowY === 'hidden') {
+        // Paged reading lays the chapter out sideways inside the body, which scrolls instead of the window.
+        var page = Math.floor((mark.getBoundingClientRect().left + root.scrollLeft + 1) / window.innerWidth);
+        root.scrollLeft = page * window.innerWidth;
         return;
       }
       var top = mark.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - window.innerHeight * 0.4;
@@ -85,7 +88,7 @@
   function search(value) {
     query = String(value || '').trim();
     removeHighlights();
-    if (!query) return result();
+    if (!query) { textChanged(); return result(); }
     var needle = query.toLocaleLowerCase();
     var found = [];
     segments().forEach(function (segment) {
@@ -119,6 +122,7 @@
     }
     matches = found.map(function (match) { return match.first; }).filter(Boolean);
     active = matches.length ? 0 : -1;
+    textChanged();
     paintActive();
     reveal();
     return result();
@@ -136,6 +140,6 @@
     search: search,
     move: move,
     refresh: paintActive,
-    clear: function () { query = ''; removeHighlights(); return result(); }
+    clear: function () { query = ''; removeHighlights(); textChanged(); return result(); }
   };
 }());

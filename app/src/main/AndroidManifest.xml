@@ -21,6 +21,7 @@
 	<uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 	<uses-permission
 		android:name="android.permission.REQUEST_INSTALL_PACKAGES"
 		tools:ignore="RequestInstallPackagesPolicy" />
@@ -415,6 +416,11 @@
 			android:name="androidx.work.impl.foreground.SystemForegroundService"
 			android:foregroundServiceType="dataSync"
 			tools:node="merge" />
+		<service
+			android:name="org.koitharu.kotatsu.novels.NovelSpeechService"
+			android:exported="false"
+			android:foregroundServiceType="mediaPlayback"
+			android:label="@string/novel_tts" />
 		<service
 			android:name="org.koitharu.kotatsu.local.ui.LocalChaptersRemoveService"
 			android:foregroundServiceType="dataSync"
@@ -1568,6 +1574,10 @@
 				<data android:host="zenithscans.com" />
 				<data android:host="mangaworld.ac" />
 				<data android:host="mangaworldadult.net" />
+				<data android:host="mangaworld.me" />
+				<data android:host="www.mangaworld.me" />
+				<data android:host="mangaworldadult.org" />
+				<data android:host="www.mangaworldadult.org" />
 				<data android:host="onma.me" />
 				<data android:host="bananascans.com" />
 				<data android:host="readcomicsonline.ru" />

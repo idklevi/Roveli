@@ -1348,6 +1348,8 @@ class EpubStatisticsIntegrationTest {
 				novels.recordHistory(book, 0, 0f, recordedAt = now - TimeUnit.HOURS.toMillis(2), restore = true)
 			}
 			assertTrue("Both titles retain history before offline filtering", mangas.all { database.getHistoryDao().find(it.id) != null })
+			// Only the real application listens for imports and indexes them.
+			localMangaIndex.update()
 			assertTrue("Online fixture EPUB resolves through the live local index", localIndexAvailable(mangas[0].id))
 			novels.store.file(books[1].id).delete()
 			assertTrue("Missing EPUB retains its reading record", database.getHistoryDao().find(mangas[1].id) != null)

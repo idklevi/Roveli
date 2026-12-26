@@ -4,7 +4,6 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
-import android.media.AudioManager
 import android.text.format.DateFormat
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -27,8 +26,6 @@ import kotlin.math.roundToInt
 import android.os.Bundle
 import android.view.View
 import android.os.SystemClock
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
@@ -49,7 +46,9 @@ import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.EntryPointAccessors
 import org.koitharu.kotatsu.core.ui.BaseActivityEntryPoint
@@ -95,6 +94,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	private var searchCount = 0
 	private var searchScript = ""
 	private var lineGuideScript = ""
+	private var marksScript = ""
 	private val searchHandler = Handler(Looper.getMainLooper())
 	private val runChapterSearch = Runnable { runChapterSearch(viewBinding.searchQuery.text.toString()) }
 	private var restorePosition = 0f
@@ -133,20 +133,14 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	private val appSettings by lazy {
 		EntryPointAccessors.fromApplication(applicationContext, BaseActivityEntryPoint::class.java).settings
 	}
-	private var speech: TextToSpeech? = null
-	private var speechReady = false
-	private var sleepMinutes = 0
-	private var sleepDeadline = 0L
-	private val stopSpeech = Runnable {
-		sleepMinutes = 0
-		stopTtsPlayback()
-	}
-	private var ttsParagraphs: List<String> = emptyList()
-	private var ttsParagraph = 0
-	private var ttsSegments: List<String> = emptyList()
-	private var ttsSegment = 0
-	private var ttsPlaying = false
-	private var speakWhenLoaded = false
+	@Inject
+	lateinit var speech: NovelSpeechPlayer
+	/** Speech of this book, if it is being read aloud. */
+	private val speechState get() = if (::item.isInitialized) speech.state.value?.takeIf { it.book.id == item.id } else null
+	/** The paragraphs last handed to the page. The same list instance means the page already has them. */
+	private var pageParagraphs: List<String>? = null
+	private var marksReady = false
+	private var pendingHighlight: EpubHighlight? = null
 	private var pendingAnchor: String? = null
 	private var pendingSearch: String? = null
 	private var bookSearchJob: kotlinx.coroutines.Job? = null
@@ -180,6 +174,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		}
 		setContentView(ActivityNovelReaderBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(true, false)
+		marksScript = assets.open("reader-marks.js").bufferedReader().use { it.readText() }
 		searchScript = assets.open("reader-search.js").bufferedReader().use { it.readText() }
 		lineGuideScript = assets.open("line-guide.js").bufferedReader().use { it.readText() }
 
@@ -204,6 +199,20 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 				else -> showControls(!controlsVisible)
 			}
 		}
+		viewBinding.text.selectionActions = listOf(
+			R.id.novel_action_highlight to R.string.novel_highlight,
+			R.id.novel_action_note to R.string.novel_add_note,
+			R.id.novel_action_read to R.string.novel_read_from_here,
+		)
+		viewBinding.text.onSelectionAction = ::onSelectionAction
+		viewBinding.text.onHighlightTap = { id ->
+			store.highlights(item.id).firstOrNull { it.id == id }?.let { showHighlightEditor(it, isNew = false) }
+		}
+		viewBinding.speechPrevious.setOnClickListener { speech.skip(-1) }
+		viewBinding.speechToggle.setOnClickListener { speech.toggle() }
+		viewBinding.speechNext.setOnClickListener { speech.skip(1) }
+		viewBinding.speechTimer.setOnClickListener { showTimer() }
+		viewBinding.speechStop.setOnClickListener { speech.stop() }
 		viewBinding.text.onLineGuideGestureEnd = { saveLineGuideAnchor() }
 		viewBinding.text.onEdgeTap = { direction ->
 			if (documentReady && !controlsVisible) {
@@ -303,6 +312,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 				item = it
 				activeSince = 0L
 				activeStartedAt = 0L
+				if (speech.state.value?.book?.id != id) speech.stop()
 				title = item.book.title
 				viewBinding.toolbar.title = item.book.title
 				val state = IntentCompat.getParcelableExtra(intent, ReaderIntent.EXTRA_STATE, ReaderState::class.java)
@@ -313,7 +323,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 					item.book.chapters.indexOfFirst { entry -> NovelLibraryRepository.chapterId(id, entry.path) == chapterId }
 						.takeIf { index -> index >= 0 }
 				}
-				val initialChapter = (savedInstanceState?.getInt("chapter") ?: localResumeChapter ?: requestedIndex ?: store.chapter(id))
+				val initialChapter = (speechState?.chapter ?: savedInstanceState?.getInt("chapter") ?: localResumeChapter ?: requestedIndex ?: store.chapter(id))
 					.coerceIn(item.book.chapters.indices)
 				val scroll = when {
 					state != null -> state.scroll.takeIf { it >= 0 }
@@ -326,6 +336,9 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 					store.readingLocator(id, initialChapter, item.book.chapters[initialChapter].path)
 				} else null
 				load(initialChapter, savedPosition ?: scroll?.div(10_000f), locator, isIncognito && savedPosition != null)
+				lifecycleScope.launch {
+					repeatOnLifecycle(Lifecycle.State.STARTED) { speech.state.collect(::onSpeechChanged) }
+				}
 				lifecycleScope.launch {
 					novels.observeBookmarks(item).collect { records ->
 						bookmarkedChapters = records.mapTo(mutableSetOf()) { bookmark -> bookmark.chapterId }
@@ -393,6 +406,13 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			}
 		}
 		viewBinding.readerActions.setPadding(cutout.left, 0, cutout.right, 0)
+		(viewBinding.speechBar.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let { params ->
+			val aboveActions = safeBottom + (56 * resources.displayMetrics.density).roundToInt()
+			if (params.bottomMargin != aboveActions) {
+				params.bottomMargin = aboveActions
+				viewBinding.speechBar.layoutParams = params
+			}
+		}
 		val cornerRadius = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
 			val windowInsets = v.rootWindowInsets
 			maxOf(
@@ -403,6 +423,16 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		val footerSide = maxOf(cutout.left, cutout.right, cornerRadius) + (16 * resources.displayMetrics.density).toInt()
 		viewBinding.readingFooter.setPadding(footerSide, 0, footerSide, 0)
 		return insets
+	}
+
+	override fun onStart() {
+		super.onStart()
+		speech.isFollowed = true
+	}
+
+	override fun onStop() {
+		speech.isFollowed = false
+		super.onStop()
 	}
 
 	override fun onResume() {
@@ -423,11 +453,6 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		activeSince = 0
 		activeStartedAt = 0L
 		activeChapter = -1
-		speech?.stop()
-		ttsPlaying = false
-		abandonTtsFocus()
-		viewBinding.text.removeCallbacks(stopSpeech)
-		sleepDeadline = 0L
 		super.onPause()
 	}
 
@@ -452,7 +477,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		activeStartedAt = nowWall
 		activeChapter = chapterIndex
 		activePosition = fraction
-		if (isIncognito || elapsed !in 1..300_000 && speech?.isSpeaking != true) return
+		if (isIncognito || elapsed !in 1..300_000 && speechState?.isPlaying != true) return
 		val book = item
 		store.recordActiveTime(book.id, chapterIndex, elapsed)
 		if (!appSettings.isStatsEnabled) return
@@ -461,7 +486,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 				novels.recordReadingSession(
 					book, chapterIndex, fraction, startedAt, elapsed,
 					fromChapter, fromPosition,
-					measurePace = !searchMode && !store.settings().getBoolean("autoScroll", false) && !ttsPlaying && speech?.isSpeaking != true,
+					measurePace = !searchMode && !store.settings().getBoolean("autoScroll", false) && speechState?.isPlaying != true,
 				)
 			} catch (e: kotlinx.coroutines.CancellationException) {
 				throw e
@@ -501,11 +526,10 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	}
 
 	override fun onDestroy() {
-		viewBinding.text.removeCallbacks(stopSpeech)
 		autoScrollHandler.removeCallbacks(autoScrollTick)
-		abandonTtsFocus()
 		window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-		speech?.shutdown()
+		// Closing the book ends the reading; leaving the app or turning the screen off does not.
+		if (isFinishing && speechState != null) speech.stop()
 		viewBinding.text.destroy()
 		super.onDestroy()
 	}
@@ -547,6 +571,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		menu.add(0, BOOKMARK, 1, R.string.novel_bookmark).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 
 		menu.add(0, SEARCH_BOOK, 2, R.string.novel_search_whole_book)
+		menu.add(0, HIGHLIGHTS, 2, R.string.novel_highlights)
 		menu.add(0, SPEAK, 2, R.string.novel_tts)
 		menu.add(0, STOP, 3, R.string.novel_stop_tts)
 		menu.add(0, TIMER, 4, R.string.novel_sleep_timer)
@@ -574,6 +599,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			setTitle(if (searchMode) android.R.string.cancel else R.string.novel_search_chapter)
 		}
 		menu.findItem(SPEAK)?.isEnabled = loaded && store.settings().getBoolean("TTSEnable", true)
+		menu.findItem(STOP)?.isEnabled = speechState != null
+		menu.findItem(HIGHLIGHTS)?.isEnabled = loaded
 		menu.findItem(EXPORT)?.isEnabled = loaded
 		menu.findItem(SEARCH)?.icon?.mutate()?.setTint(chromeInk)
 		menu.findItem(BOOKMARK)?.icon?.mutate()?.setTint(chromeInk)
@@ -609,7 +636,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 				true
 			}
 			SPEAK -> { speak(); true }
-			STOP -> { stopTtsPlayback(); true }
+			STOP -> { speech.stop(); true }
+			HIGHLIGHTS -> { showHighlights(); true }
 			TIMER -> { showTimer(); true }
 			ACTIVITY -> {
 				val activity = store.activity().take(30).joinToString("\n") { (day, elapsed) ->
@@ -677,14 +705,11 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		flushReadingTime()
 		activeSince = 0L
 		activeStartedAt = 0L
-		speech?.stop()
-		ttsPlaying = false
-		abandonTtsFocus()
-		viewBinding.text.removeCallbacks(stopSpeech)
-		if (!speakWhenLoaded) sleepDeadline = 0L
-		// Otherwise Play would keep reading the chapter that was just left.
-		ttsParagraphs = emptyList()
-		ttsParagraph = 0
+		// Moving to another chapter by hand ends the reading; following it into the next one does not.
+		if (speechState?.let { it.chapter != index } == true) speech.stop()
+		marksReady = false
+		pageParagraphs = null
+		pendingHighlight = null
 		pendingAnchor = null
 		pendingSearch = null
 		chapter = index.coerceIn(item.book.chapters.indices)
@@ -778,6 +803,12 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 										updateProgress()
 									}
 								}
+								viewBinding.text.evaluateJavascript(marksScript) {
+									if (isDestroyed || documentGeneration != generation) return@evaluateJavascript
+									marksReady = true
+									applyHighlights()
+									onSpeechChanged(speech.state.value)
+								}
 								if (restoreSavedInstancePosition) {
 									viewBinding.text.postDelayed({
 										if (!isDestroyed && documentGeneration == generation) {
@@ -787,8 +818,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 									}, 350L)
 								}
 								persist()
-								if (speakWhenLoaded) { speakWhenLoaded = false; speak() }
-								if (pendingAnchor != null || pendingSearch != null || viewBinding.text.pagedReading) {
+								if (pendingAnchor != null || pendingSearch != null || pendingHighlight != null || viewBinding.text.pagedReading) {
 									// Wait for the page's own position restore, which would undo an earlier jump.
 									viewBinding.text.postDelayed({
 										if (isDestroyed || documentGeneration != generation) return@postDelayed
@@ -796,6 +826,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 										if (viewBinding.text.pagedReading) viewBinding.text.scrollToPage(0, viewBinding.text.scrollX, false)
 										pendingAnchor?.let { anchor -> pendingAnchor = null; scrollToAnchor(anchor) }
 										pendingSearch?.let { query -> pendingSearch = null; openChapterSearch(query) }
+										pendingHighlight?.let { highlight -> pendingHighlight = null; revealHighlight(highlight) }
 									}, 350L)
 								}
 							}
@@ -944,6 +975,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		setImmersiveFooterVisible(footerEnabled && !visible)
 		viewBinding.chapterSearch.isVisible = searchMode && visible
 		viewBinding.readerActions.isVisible = visible && !searchMode
+		updateSpeechBar()
 		updateSeekbarVisibility(settings)
 
 		WindowCompat.getInsetsController(window, viewBinding.root).apply {
@@ -1209,6 +1241,16 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			viewBinding.readerSettings, viewBinding.nextChapter)) {
 			button.imageTintList = tint
 		}
+		for (button in listOf(viewBinding.speechPrevious, viewBinding.speechToggle, viewBinding.speechNext,
+			viewBinding.speechTimer, viewBinding.speechStop)) {
+			button.imageTintList = tint
+		}
+		viewBinding.speechProgress.setTextColor(chromeInk)
+		viewBinding.speechBar.background = android.graphics.drawable.GradientDrawable().apply {
+			cornerRadius = 16 * resources.displayMetrics.density
+			setColor(fill)
+			setStroke(resources.displayMetrics.density.roundToInt().coerceAtLeast(1), androidx.core.graphics.ColorUtils.setAlphaComponent(chromeInk, 64))
+		}
 		viewBinding.chapterScroll.setPalette(chromeInk, fill, NovelTextSettings.isAmoled(settings))
 		window.statusBarColor = if (NovelTextSettings.isAmoled(settings)) fill else defaultStatusBarColor
 		window.navigationBarColor = if (NovelTextSettings.isAmoled(settings)) fill else defaultNavigationBarColor
@@ -1245,7 +1287,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 				else -> {
 					if (changed in setOf("theme", "showBatteryAndTime", "footerBattery", "footerClock", "footerProgress", "verticalSeekbar", "brightness", "keepScreenOn")) applyReaderAppearance()
 					viewBinding.text.pagedReading = store.settings().getBoolean("pageReader", false)
-					if (changed in setOf("speechRate", "speechPitch", "ttsVoice", "ttsLanguage")) applyTtsPreferences()
+					if (changed in setOf("speechRate", "speechPitch", "ttsVoice", "ttsLanguage")) speech.applyPreferences()
 					if (changed == "autoScroll") {
 						if (store.settings().getBoolean("autoScroll", false)) startAutoScroll()
 						else autoScrollHandler.removeCallbacks(autoScrollTick)
@@ -1274,7 +1316,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		if (key in setOf("fontSize", "lineHeight", "margin")) {
 			if (documentReady) queueReaderCss(position)
 		} else if (finished && key in setOf("speechRate", "speechPitch")) {
-			applyTtsPreferences()
+			speech.applyPreferences()
 		}
 	}
 
@@ -1301,6 +1343,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		) else 0
 		val safeBottom = maxOf(
 			if (viewBinding.readerActions.isShown) webBottom - topOf(viewBinding.readerActions) + clearance else 0,
+			if (viewBinding.speechBar.isShown) webBottom - topOf(viewBinding.speechBar) + clearance else 0,
 			if (viewBinding.readingFooter.isShown) webBottom - topOf(viewBinding.readingFooter) + clearance else 0,
 		)
 		val safeTopCss = (safeTop / resources.displayMetrics.density).roundToInt()
@@ -1378,212 +1421,230 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		val options = intArrayOf(0, 10, 20, 30, 60)
 		val labels = options.map { if (it == 0) getString(R.string.novel_no_timer) else getString(R.string.novel_timer_minutes, it) }
 		MaterialAlertDialogBuilder(this).setTitle(R.string.novel_sleep_timer)
-			.setSingleChoiceItems(labels.toTypedArray(), options.indexOf(sleepMinutes)) { dialog, which ->
-				sleepMinutes = options[which]
-				sleepDeadline = 0L
-				scheduleSleep()
+			.setSingleChoiceItems(labels.toTypedArray(), options.indexOf(speech.sleepMinutes)) { dialog, which ->
+				speech.setSleepTimer(options[which])
 				dialog.dismiss()
 			}.setNegativeButton(android.R.string.cancel, null).show()
 	}
 
-	private fun scheduleSleep(starting: Boolean = false) {
-		viewBinding.text.removeCallbacks(stopSpeech)
-		if (sleepMinutes > 0 && (starting || speech?.isSpeaking == true)) {
-			val now = SystemClock.elapsedRealtime()
-			// Every paragraph and chapter reaches this point, so keep counting down to the first deadline.
-			if (sleepDeadline == 0L) sleepDeadline = now + sleepMinutes * 60_000L
-			viewBinding.text.postDelayed(stopSpeech, (sleepDeadline - now).coerceAtLeast(0L))
-		}
-	}
-
-	private fun speak() {
-		if (!store.settings().getBoolean("TTSEnable", true)) return
-		val path = item.book.chapters[chapter].path
-		val archive = store.file(item.id)
+	/** Reads aloud from [offset] in the chapter's text, or from the first paragraph on screen. */
+	private fun speak(offset: Int? = null) {
+		if (!documentReady || !store.settings().getBoolean("TTSEnable", true)) return
+		val generation = documentGeneration
+		val index = chapter
 		lifecycleScope.launch {
-			val paragraphs = withContext(Dispatchers.IO) {
-				runCatching {
-					EpubText.paragraphs(org.jsoup.Jsoup.parse(chapterHtml(archive, path)).body())
-				}.getOrDefault(emptyList())
+			val paragraphs = withContext(Dispatchers.IO) { speech.paragraphs(item, index) }
+			if (documentGeneration != generation) return@launch
+			if (paragraphs.isEmpty()) {
+				toast(R.string.nothing_found)
+				return@launch
 			}
-			if (paragraphs.isEmpty() || item.book.chapters[chapter].path != path) return@launch
-			ttsParagraphs = paragraphs
-			ttsParagraph = (position() * paragraphs.size).toInt().coerceIn(0, paragraphs.lastIndex)
-			ensureSpeech { playTtsParagraph() }
-		}
-	}
-
-	private fun ensureSpeech(ready: () -> Unit) {
-		if (speechReady) { ready(); return }
-		if (speech != null) return
-		speech = TextToSpeech(applicationContext) { result ->
-			runOnUiThread {
-				if (isDestroyed) return@runOnUiThread
-				speechReady = result == TextToSpeech.SUCCESS
-				if (!speechReady) {
-					speech?.shutdown(); speech = null
-					toast(R.string.novel_tts_unavailable)
-					return@runOnUiThread
-				}
-				speech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-					override fun onStart(utteranceId: String?) = Unit
-					override fun onError(utteranceId: String?) { runOnUiThread { ttsPlaying = false; abandonTtsFocus(); Toast.makeText(this@NovelReaderActivity, "Speech playback failed", Toast.LENGTH_SHORT).show() } }
-					override fun onDone(utteranceId: String?) { runOnUiThread {
-						if (ttsPlaying && utteranceId == "novel-paragraph-$ttsParagraph-$ttsSegment") {
-							if (ttsSegment < ttsSegments.lastIndex) {
-								ttsSegment++
-								playTtsSegment()
-							} else {
-								ttsParagraph++
-								if (ttsParagraph in ttsParagraphs.indices) playTtsParagraph()
-								else if (store.settings().getBoolean("ttsAutoPageAdvance", false) && chapter < item.book.chapters.lastIndex) {
-									ttsPlaying = false
-									speakWhenLoaded = true
-									val nextPosition = if (store.settings().getBoolean("ttsScrollToTop", true)) 0f else store.lastPosition(item.id, chapter + 1)
-									load(chapter + 1, nextPosition)
-								} else { ttsPlaying = false; abandonTtsFocus() }
-							}
-						}
-					} }
-				})
-				applyTtsPreferences()
-				ready()
+			val find = if (offset != null) "paragraphAt($offset)" else "firstVisibleParagraph()"
+			sendParagraphs(paragraphs)
+			viewBinding.text.evaluateJavascript("window.roveliMarks?window.roveliMarks.$find:-1") { result ->
+				if (isDestroyed || documentGeneration != generation) return@evaluateJavascript
+				val start = result?.toIntOrNull()?.takeIf { it >= 0 } ?: (position() * paragraphs.size).toInt()
+				speech.start(item, index, paragraphs, start, isIncognito)
 			}
 		}
 	}
 
-	private fun playTtsParagraph() {
-		val engine = speech ?: return
-		if (!requestTtsFocus()) { ttsPlaying = false; return }
-		val paragraph = ttsParagraphs.getOrNull(ttsParagraph) ?: run { ttsPlaying = false; abandonTtsFocus(); return }
-		val settings = store.settings()
-		engine.setSpeechRate(settings.getInt("speechRate", 100).coerceIn(50, 300) / 100f)
-		engine.setPitch(settings.getInt("speechPitch", 100).coerceIn(50, 200) / 100f)
-		ttsSegments = paragraph.chunked(TextToSpeech.getMaxSpeechInputLength().coerceAtMost(3_500))
-		ttsSegment = 0
-		ttsPlaying = true
-		playTtsSegment()
-		if (settings.getBoolean("ttsScrollWithSpeech", true) && ttsParagraphs.isNotEmpty()) {
-			viewBinding.text.scrollToFraction(ttsParagraph.toFloat() / ttsParagraphs.size)
+	private fun sendParagraphs(paragraphs: List<String>) {
+		if (pageParagraphs === paragraphs) return
+		pageParagraphs = paragraphs
+		viewBinding.text.evaluateJavascript("window.roveliMarks&&window.roveliMarks.setParagraphs(${org.json.JSONArray(paragraphs)})", null)
+	}
+
+	private fun onSpeechChanged(any: NovelSpeechPlayer.State?) {
+		if (!::item.isInitialized) return
+		val state = any?.takeIf { it.book.id == item.id }
+		updateSpeechBar(state)
+		if (state != null && state.chapter != chapter) {
+			load(state.chapter, 0f)
+			return
 		}
-		scheduleSleep(starting = true)
-	}
-
-	private fun playTtsSegment() {
-		val engine = speech ?: return
-		val segment = ttsSegments.getOrNull(ttsSegment) ?: return
-		engine.speak(segment, TextToSpeech.QUEUE_FLUSH, null, "novel-paragraph-$ttsParagraph-$ttsSegment")
-	}
-
-	private fun pauseTtsPlayback() {
-		if (!ttsPlaying) return
-		ttsPlaying = false
-		speech?.stop()
-		viewBinding.text.removeCallbacks(stopSpeech)
-		sleepDeadline = 0L
-		abandonTtsFocus()
-	}
-
-	private fun stopTtsPlayback() {
-		ttsPlaying = false
-		speech?.stop()
-		viewBinding.text.removeCallbacks(stopSpeech)
-		sleepDeadline = 0L
-		abandonTtsFocus()
-	}
-
-	private var ttsFocusRequest: android.media.AudioFocusRequest? = null
-	private val ttsFocusListener = AudioManager.OnAudioFocusChangeListener { change ->
-		if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pauseTtsPlayback()
-	}
-
-	private fun requestTtsFocus(): Boolean {
-		val manager = getSystemService(AudioManager::class.java)
-		return if (android.os.Build.VERSION.SDK_INT >= 26) {
-			val request = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-				.setOnAudioFocusChangeListener(ttsFocusListener)
-				.setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-					.setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
-			ttsFocusRequest = request
-			manager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-		} else {
-			@Suppress("DEPRECATION")
-			(manager.requestAudioFocus(ttsFocusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+		if (!documentReady || !marksReady) return
+		if (state == null) {
+			viewBinding.text.evaluateJavascript("window.roveliMarks.speak(-1,false)", null)
+			return
 		}
+		sendParagraphs(state.paragraphs)
+		val follow = store.settings().getBoolean("ttsScrollWithSpeech", true)
+		viewBinding.text.evaluateJavascript("window.roveliMarks.speak(${state.paragraph},$follow)", null)
 	}
 
-	private fun abandonTtsFocus() {
-		val manager = getSystemService(AudioManager::class.java)
-		if (android.os.Build.VERSION.SDK_INT >= 26) ttsFocusRequest?.let(manager::abandonAudioFocusRequest)
-		else {
-			@Suppress("DEPRECATION")
-			manager.abandonAudioFocus(ttsFocusListener)
-		}
-		ttsFocusRequest = null
-	}
-
-	private fun applyTtsPreferences() {
-		val engine = speech ?: return
-		val settings = store.settings()
-		engine.setSpeechRate(settings.getInt("speechRate", 100).coerceIn(50, 300) / 100f)
-		engine.setPitch(settings.getInt("speechPitch", 100).coerceIn(50, 200) / 100f)
-		val language = settings.getString("ttsLanguage", null)
-		if (!language.isNullOrBlank()) {
-			val result = engine.setLanguage(Locale.forLanguageTag(language))
-			if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-				Toast.makeText(this, "Selected TTS language is unavailable", Toast.LENGTH_SHORT).show()
-			}
-		}
-		val voiceName = settings.getString("ttsVoice", null)
-		if (!voiceName.isNullOrBlank()) engine.voices?.firstOrNull { it.name == voiceName }?.let(engine::setVoice)
+	private fun updateSpeechBar(state: NovelSpeechPlayer.State? = speechState) {
+		viewBinding.speechBar.isVisible = state != null && !searchMode
+		if (state == null) return
+		viewBinding.speechProgress.text = getString(R.string.novel_speech_progress, state.paragraph + 1, state.paragraphs.size)
+		viewBinding.speechToggle.setImageResource(if (state.isPlaying) R.drawable.ic_action_pause else R.drawable.ic_play)
+		viewBinding.speechToggle.contentDescription =
+			getString(if (state.isPlaying) R.string.novel_speech_pause else R.string.novel_speech_play)
 	}
 
 	private fun handleTtsAction(action: NovelReaderSettingsSheet.TtsAction) {
 		when (action) {
-			NovelReaderSettingsSheet.TtsAction.PLAY -> if (ttsParagraphs.isEmpty()) speak() else ensureSpeech { playTtsParagraph() }
-			NovelReaderSettingsSheet.TtsAction.PAUSE -> pauseTtsPlayback()
-			NovelReaderSettingsSheet.TtsAction.STOP -> stopTtsPlayback()
-			NovelReaderSettingsSheet.TtsAction.PREVIOUS -> moveTtsParagraph(-1)
-			NovelReaderSettingsSheet.TtsAction.NEXT -> moveTtsParagraph(1)
-			NovelReaderSettingsSheet.TtsAction.PICK_VOICE -> ensureSpeech { showTtsVoicePicker() }
-			NovelReaderSettingsSheet.TtsAction.PICK_LANGUAGE -> ensureSpeech { showTtsLanguagePicker() }
+			NovelReaderSettingsSheet.TtsAction.PLAY -> if (speechState == null) speak() else speech.play()
+			NovelReaderSettingsSheet.TtsAction.PAUSE -> speech.pause()
+			NovelReaderSettingsSheet.TtsAction.STOP -> speech.stop()
+			NovelReaderSettingsSheet.TtsAction.PREVIOUS -> speech.skip(-1)
+			NovelReaderSettingsSheet.TtsAction.NEXT -> speech.skip(1)
+			NovelReaderSettingsSheet.TtsAction.PICK_VOICE -> speech.withEngine { showTtsVoicePicker() }
+			NovelReaderSettingsSheet.TtsAction.PICK_LANGUAGE -> speech.withEngine { showTtsLanguagePicker() }
 			NovelReaderSettingsSheet.TtsAction.ENGINE_SETTINGS -> runCatching {
 				startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS"))
 			}.onFailure { Toast.makeText(this, "System TTS settings are unavailable", Toast.LENGTH_SHORT).show() }
 		}
 	}
 
-	private fun moveTtsParagraph(delta: Int) {
-		if (ttsParagraphs.isEmpty()) { speak(); return }
-		val wasPlaying = ttsPlaying
-		val deadline = sleepDeadline
-		pauseTtsPlayback()
-		if (wasPlaying) sleepDeadline = deadline
-		ttsParagraph = (ttsParagraph + delta).coerceIn(0, ttsParagraphs.lastIndex)
-		viewBinding.text.scrollToFraction(ttsParagraph.toFloat() / ttsParagraphs.size)
-		updateProgress()
-		persist()
-		if (wasPlaying) ensureSpeech { playTtsParagraph() }
-	}
-
 	private fun showTtsVoicePicker() {
-		val choices = listOf("System default") + (speech?.voices.orEmpty().sortedBy { it.name }.map { "${it.name} · ${it.locale.displayName}" })
+		if (isDestroyed) return
+		val voices = speech.voices
+		val choices = listOf("System default") + voices.map { "${it.name} · ${it.locale.displayName}" }
 		MaterialAlertDialogBuilder(this).setTitle("TTS voice").setItems(choices.toTypedArray()) { _, index ->
-			val voice = speech?.voices.orEmpty().sortedBy { it.name }.getOrNull(index - 1)
-			store.settings().edit().putString("ttsVoice", voice?.name).apply()
-			applyTtsPreferences()
+			store.settings().edit().putString("ttsVoice", voices.getOrNull(index - 1)?.name).apply()
+			speech.applyPreferences()
 		}.setNegativeButton(android.R.string.cancel, null).show()
 	}
 
 	private fun showTtsLanguagePicker() {
-		val locales = speech?.availableLanguages.orEmpty().sortedBy { it.displayName }
+		if (isDestroyed) return
+		val locales = speech.languages
 		val choices = listOf("System default") + locales.map(Locale::getDisplayName)
 		MaterialAlertDialogBuilder(this).setTitle("TTS language").setItems(choices.toTypedArray()) { _, index ->
-			val locale = locales.getOrNull(index - 1)
-			store.settings().edit().putString("ttsLanguage", locale?.toLanguageTag()).apply()
-			store.settings().edit().remove("ttsVoice").apply()
-			applyTtsPreferences()
+			store.settings().edit().putString("ttsLanguage", locales.getOrNull(index - 1)?.toLanguageTag()).remove("ttsVoice").apply()
+			speech.applyPreferences()
 		}.setNegativeButton(android.R.string.cancel, null).show()
+	}
+
+	private fun onSelectionAction(action: Int) {
+		if (!documentReady || !marksReady) return
+		val generation = documentGeneration
+		viewBinding.text.evaluateJavascript("window.roveliMarks.selection()") { raw ->
+			if (isDestroyed || documentGeneration != generation) return@evaluateJavascript
+			val selection = runCatching { org.json.JSONObject(raw) }.getOrNull() ?: return@evaluateJavascript
+			viewBinding.text.evaluateJavascript("window.roveliMarks.clearSelection()", null)
+			val start = selection.getInt("start")
+			if (action == R.id.novel_action_read) {
+				speak(start)
+				return@evaluateJavascript
+			}
+			val existing = store.highlights(item.id)
+			val highlight = EpubHighlight(
+				id = maxOf(System.currentTimeMillis(), (existing.maxOfOrNull { it.id } ?: 0L) + 1L),
+				path = item.book.chapters[chapter].path,
+				start = start,
+				end = selection.getInt("end"),
+				text = selection.getString("text"),
+				color = store.settings().getString(HIGHLIGHT_COLOR, null)?.takeIf { it in EpubHighlight.COLORS } ?: EpubHighlight.COLORS.first(),
+			)
+			if (action == R.id.novel_action_note) showHighlightEditor(highlight, isNew = true) else {
+				store.saveHighlight(item.id, highlight)
+				applyHighlights()
+			}
+		}
+	}
+
+	private fun applyHighlights() {
+		if (!marksReady) return
+		val path = item.book.chapters[chapter].path
+		val marks = store.highlights(item.id).filter { it.path == path }
+		viewBinding.text.hasHighlights = marks.isNotEmpty()
+		val values = org.json.JSONArray(marks.map {
+			org.json.JSONObject().put("id", it.id).put("start", it.start).put("end", it.end).put("color", it.color)
+		})
+		viewBinding.text.evaluateJavascript("window.roveliMarks.set($values)", null)
+	}
+
+	private fun revealHighlight(highlight: EpubHighlight) {
+		val generation = documentGeneration
+		viewBinding.text.evaluateJavascript("window.roveliMarks&&window.roveliMarks.reveal(${highlight.start},${highlight.end})") {
+			viewBinding.text.postOnAnimation {
+				if (isDestroyed || documentGeneration != generation) return@postOnAnimation
+				linkOrigin?.landing = if (viewBinding.text.pagedReading) viewBinding.text.scrollX else viewBinding.text.scrollY
+				updateProgress()
+			}
+		}
+	}
+
+	private fun showHighlightEditor(highlight: EpubHighlight, isNew: Boolean) {
+		val binding = org.koitharu.kotatsu.databinding.DialogNovelHighlightBinding.inflate(layoutInflater)
+		binding.quote.text = getString(R.string.novel_quote, highlight.text)
+		binding.note.setText(highlight.note)
+		var color = highlight.color
+		val density = resources.displayMetrics.density
+		val names = resources.getStringArray(R.array.novel_highlight_colors)
+		val swatches = EpubHighlight.COLORS.mapIndexed { index, name ->
+			androidx.appcompat.widget.AppCompatImageButton(this).apply {
+				contentDescription = names[index]
+				scaleType = android.widget.ImageView.ScaleType.CENTER
+				background = android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
+					shape = android.graphics.drawable.GradientDrawable.OVAL
+					setColor(HIGHLIGHT_INKS[index])
+				}, (6 * density).roundToInt())
+				imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.BLACK)
+				binding.colors.addView(this, (48 * density).roundToInt(), (48 * density).roundToInt())
+			} to name
+		}
+		fun select(name: String) {
+			color = name
+			for ((view, value) in swatches) {
+				view.isSelected = value == name
+				if (view.isSelected) view.setImageResource(R.drawable.ic_check) else view.setImageDrawable(null)
+			}
+		}
+		swatches.forEach { (view, name) -> view.setOnClickListener { select(name) } }
+		select(color)
+		val dialog = MaterialAlertDialogBuilder(this).setView(binding.root)
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(R.string.save) { _, _ ->
+				store.saveHighlight(item.id, highlight.copy(color = color, note = binding.note.text.toString().trim()))
+				store.settings().edit().putString(HIGHLIGHT_COLOR, color).apply()
+				applyHighlights()
+			}
+		if (!isNew) dialog.setNeutralButton(R.string.delete) { _, _ ->
+			store.deleteHighlight(item.id, highlight.id)
+			applyHighlights()
+		}
+		dialog.show()
+	}
+
+	private fun showHighlights() {
+		val order = item.book.chapters.withIndex().associate { it.value.path to it.index }
+		val marks = store.highlights(item.id).filter { it.path in order }.sortedWith(compareBy({ order[it.path] }, { it.start }))
+		val dialog = MaterialAlertDialogBuilder(this).setTitle(R.string.novel_highlights)
+		if (marks.isEmpty()) {
+			dialog.setMessage(R.string.novel_highlights_empty).setPositiveButton(android.R.string.ok, null).show()
+			return
+		}
+		val rows = marks.map { mark ->
+			androidx.core.text.buildSpannedString {
+				inSpans(android.text.style.RelativeSizeSpan(.85f), android.text.style.StyleSpan(android.graphics.Typeface.BOLD)) {
+					append(item.book.chapters[order.getValue(mark.path)].title)
+				}
+				append("\n")
+				val ink = HIGHLIGHT_INKS[EpubHighlight.COLORS.indexOf(mark.color).coerceAtLeast(0)]
+				inSpans(android.text.style.BackgroundColorSpan(androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 107))) {
+					append(if (mark.text.length > 160) mark.text.take(160).trimEnd() + "…" else mark.text)
+				}
+				if (mark.note.isNotEmpty()) append("\n").append(mark.note)
+			}
+		}
+		val adapter = android.widget.ArrayAdapter<CharSequence>(this, R.layout.item_novel_search_result, rows)
+		dialog.setAdapter(adapter) { _, which ->
+			val mark = marks[which]
+			val target = order.getValue(mark.path)
+			linkOrigin = LinkOrigin(chapter, position(), target)
+			showControls(false)
+			if (target == chapter && documentReady) revealHighlight(mark) else {
+				load(target, 0f)
+				pendingHighlight = mark
+			}
+		}.setNegativeButton(android.R.string.cancel, null).setNeutralButton(R.string.share) { _, _ ->
+			val share = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+				.putExtra(android.content.Intent.EXTRA_TEXT, EpubHighlight.export(item.book, marks))
+			startActivity(android.content.Intent.createChooser(share, getString(R.string.novel_highlights)))
+		}.show()
 	}
 
 	private fun toast(message: Int) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
@@ -1593,7 +1654,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		return runCatching { WebResourceResponse("font/ttf", null, assets.open("fonts/$name")) }.getOrElse { blocked() }
 	}
 
-	private companion object {
+	internal companion object {
 		const val ORIGIN = "novel.invalid"
 		const val BOOKMARK = 1
 		const val SPEAK = 3
@@ -1604,6 +1665,9 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		const val SEARCH = 8
 		const val LINE_GUIDE = 9
 		const val SEARCH_BOOK = 10
+		const val HIGHLIGHTS = 11
+		const val HIGHLIGHT_COLOR = "highlightColor"
+		val HIGHLIGHT_INKS = intArrayOf(0xFFFFCA28.toInt(), 0xFF66BB6A.toInt(), 0xFF42A5F5.toInt(), 0xFFEC6090.toInt())
 		const val MAX_CHAPTER = 8L * 1024 * 1024
 
 		fun blocked() = WebResourceResponse("text/plain", "UTF-8", 404, "Not found", emptyMap(),

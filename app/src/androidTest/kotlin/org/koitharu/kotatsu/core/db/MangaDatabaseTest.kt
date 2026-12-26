@@ -32,10 +32,11 @@ class MangaDatabaseTest {
 		assertEquals(DATABASE_VERSION, migrations.last().endVersion)
 	}
 
+	/** Starts at version 28: Room schemas for older versions were never exported, so they cannot be recreated here. */
 	@Test
-	fun migrateAll() {
-		helper.createDatabase(TEST_DB, 1).close()
-		for (migration in migrations) {
+	fun migrateFromOldestExportedSchema() {
+		helper.createDatabase(TEST_DB, OLDEST_SCHEMA).close()
+		for (migration in migrations.filter { it.startVersion >= OLDEST_SCHEMA }) {
 			helper.runMigrationsAndValidate(
 				TEST_DB,
 				migration.endVersion,
@@ -119,5 +120,6 @@ class MangaDatabaseTest {
 	private companion object {
 
 		const val TEST_DB = "test-db"
+		const val OLDEST_SCHEMA = 28
 	}
 }

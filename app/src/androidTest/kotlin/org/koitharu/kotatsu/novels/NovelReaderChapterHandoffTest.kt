@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.novels
 
+import org.koitharu.kotatsu.R
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
@@ -415,6 +416,97 @@ class NovelReaderChapterHandoffTest {
 	}
 
 
+	@Test fun highlightsStayOnTheirTextAndSurviveSearchAndReopening(): Unit = runBlocking {
+		hiltRule.inject()
+		val title = "Highlights ${System.nanoTime()}"
+		val fixture = File(context.cacheDir, "${title.hashCode()}.epub")
+		var id: String? = null
+		try {
+			writeCompletionFixture(fixture, title)
+			novels.importEpub(Uri.fromFile(fixture))
+			val book = novels.store.list().single { it.book.title == title }
+			id = book.id
+			val intent = Intent(context, NovelReaderActivity::class.java).putExtra("book", book.id)
+			var marked = ""
+			ActivityScenario.launch<NovelReaderActivity>(intent).use { scenario ->
+				awaitCondition { scenarioView(scenario) { it.booleanField("marksReady") } }
+				val selected = javascript(scenario, "(function(){var p=document.querySelector('p');var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r);return p.textContent.replace(/\\s+/g,' ').trim()})()")
+				scenario.onActivity { activity ->
+					NovelReaderActivity::class.java.getDeclaredMethod("onSelectionAction", Int::class.javaPrimitiveType)
+						.apply { isAccessible = true }.invoke(activity, R.id.novel_action_highlight)
+				}
+				awaitCondition { novels.store.highlights(book.id).size == 1 }
+				marked = novels.store.highlights(book.id).single().text
+				assertEquals(org.json.JSONTokener(selected).nextValue(), marked)
+				javascript(scenario, "window.roveliChapterSearch.search(${org.json.JSONObject.quote(marked.take(3))})")
+				assertEquals("Search keeps the highlight in place", marked, paintedHighlight(scenario))
+				javascript(scenario, "window.roveliChapterSearch.clear()")
+				assertEquals("Closing search keeps the highlight in place", marked, paintedHighlight(scenario))
+			}
+			ActivityScenario.launch<NovelReaderActivity>(intent).use { scenario ->
+				awaitCondition { scenarioView(scenario) { it.booleanField("marksReady") } }
+				assertEquals("Reopening shows the highlight", marked, paintedHighlight(scenario))
+			}
+			val backup = novels.store.backupPreferences(book.id)
+			novels.store.deleteHighlight(book.id, novels.store.highlights(book.id).single().id)
+			novels.store.restorePreferences(book.id, backup)
+			assertEquals("A backup brings highlights back", marked, novels.store.highlights(book.id).single().text)
+		} finally {
+			id?.let(novels.store::delete)
+			fixture.delete()
+		}
+	}
+
+	@Test fun jumpsTurnToTheRightPageInPagedMode(): Unit = runBlocking {
+		hiltRule.inject()
+		val title = "Paged jumps ${System.nanoTime()}"
+		val fixture = File(context.cacheDir, "${title.hashCode()}.epub")
+		val prefs = context.getSharedPreferences("novel-reading", android.content.Context.MODE_PRIVATE)
+		val wasPaged = prefs.getBoolean("pageReader", false)
+		var id: String? = null
+		try {
+			prefs.edit().putBoolean("pageReader", true).commit()
+			writeCompletionFixture(fixture, title)
+			novels.importEpub(Uri.fromFile(fixture))
+			val book = novels.store.list().single { it.book.title == title }
+			id = book.id
+			ActivityScenario.launch<NovelReaderActivity>(Intent(context, NovelReaderActivity::class.java).putExtra("book", book.id)).use { scenario ->
+				awaitCondition { scenarioView(scenario) { it.booleanField("marksReady") } }
+				SystemClock.sleep(500)
+				fun isOnPage(paragraph: Int) = javascript(
+					scenario,
+					"(function(){var r=document.querySelectorAll('p')[$paragraph].getClientRects()[0];return document.body.scrollLeft>0&&r.left>=0&&r.left<innerWidth})()",
+				) == "true"
+				assertFalse("The far paragraph starts on another page", isOnPage(60))
+				javascript(
+					scenario,
+					"(function(){var p=Array.from(document.querySelectorAll('p')).map(function(p){return p.textContent});roveliMarks.setParagraphs(p);roveliMarks.speak(60,true)})()",
+				)
+				awaitCondition { isOnPage(60) }
+				// Back and the saved position rely on the view seeing the page's own scrolling.
+				awaitCondition { scenarioView(scenario) { it.viewBinding.text.scrollX > 0 } }
+				javascript(scenario, "document.body.scrollLeft=0;window.roveliChapterSearch.search('paragraph 71.')")
+				awaitCondition { isOnPage(70) }
+			}
+		} finally {
+			prefs.edit().putBoolean("pageReader", wasPaged).commit()
+			id?.let(novels.store::delete)
+			fixture.delete()
+		}
+	}
+
+	private fun javascript(scenario: ActivityScenario<NovelReaderActivity>, script: String): String {
+		val done = java.util.concurrent.CountDownLatch(1)
+		var value = ""
+		scenario.onActivity { it.viewBinding.text.evaluateJavascript(script) { result -> value = result; done.countDown() } }
+		assertTrue("Page script finished", done.await(5, java.util.concurrent.TimeUnit.SECONDS))
+		return value
+	}
+
+	private fun paintedHighlight(scenario: ActivityScenario<NovelReaderActivity>): Any? = org.json.JSONTokener(
+		javascript(scenario, "(function(){var h=CSS.highlights.get('roveli-yellow');return h?Array.from(h)[0].toString().replace(/\\s+/g,' ').trim():''})()"),
+	).nextValue()
+
 	@Test fun sleepTimerKeepsItsFirstDeadlineAcrossParagraphs(): Unit = runBlocking {
 		hiltRule.inject()
 		val title = "Sleep timer ${System.nanoTime()}"
@@ -427,18 +519,25 @@ class NovelReaderChapterHandoffTest {
 			id = book.id
 			ActivityScenario.launch<NovelReaderActivity>(Intent(context, NovelReaderActivity::class.java).putExtra("book", book.id)).use { scenario ->
 				awaitCondition { scenarioView(scenario) { it.booleanField("documentReady") } }
-				val type = NovelReaderActivity::class.java
-				val minutes = type.getDeclaredField("sleepMinutes").apply { isAccessible = true }
-				val deadline = type.getDeclaredField("sleepDeadline").apply { isAccessible = true }
-				val schedule = type.getDeclaredMethod("scheduleSleep", Boolean::class.javaPrimitiveType).apply { isAccessible = true }
-				var first = 0L
-				scenario.onActivity { minutes.setInt(it, 10); schedule.invoke(it, true); first = deadline.getLong(it) }
-				assertTrue("Starting speech sets a deadline", first > SystemClock.elapsedRealtime())
-				SystemClock.sleep(300)
-				scenario.onActivity { schedule.invoke(it, true); assertEquals("The next paragraph keeps it", first, deadline.getLong(it)) }
-				// Move the deadline into the past, as if the time ran out during a paragraph.
-				scenario.onActivity { deadline.setLong(it, SystemClock.elapsedRealtime() - 1L); schedule.invoke(it, true) }
-				awaitCondition { scenarioView(scenario) { minutes.getInt(it) == 0 && deadline.getLong(it) == 0L } }
+				scenario.onActivity { activity ->
+					val player = activity.speech
+					val state = NovelSpeechPlayer::class.java.getDeclaredField("mutableState").apply { isAccessible = true }
+						.get(player) as kotlinx.coroutines.flow.MutableStateFlow<NovelSpeechPlayer.State?>
+					val deadline = NovelSpeechPlayer::class.java.getDeclaredField("sleepDeadline").apply { isAccessible = true }
+					val schedule = NovelSpeechPlayer::class.java.getDeclaredMethod("scheduleSleep").apply { isAccessible = true }
+					state.value = NovelSpeechPlayer.State(book, 0, listOf("One", "Two"), 0, isPlaying = true, isPrivate = true)
+					player.setSleepTimer(10)
+					val first = player.sleepDeadline
+					assertTrue("Speech sets a deadline", first > SystemClock.elapsedRealtime())
+					SystemClock.sleep(50)
+					schedule.invoke(player)
+					assertEquals("The next paragraph keeps it", first, player.sleepDeadline)
+					// Move the deadline into the past, as if the time ran out during a paragraph.
+					deadline.setLong(player, SystemClock.elapsedRealtime() - 1L)
+					schedule.invoke(player)
+				}
+				awaitCondition { scenarioView(scenario) { it.speech.sleepMinutes == 0 && it.speech.state.value?.isPlaying == false } }
+				scenario.onActivity { it.speech.stop() }
 			}
 		} finally {
 			id?.let(novels.store::delete)

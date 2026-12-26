@@ -198,6 +198,7 @@ internal class NovelStore(context: Context) {
 
 	private companion object {
 		val coverLock = Any()
+		const val HIGHLIGHTS = "highlights"
 		const val MAX_COVER_BYTES = 16L * 1024 * 1024
 		const val MAX_COVER_THUMB_BYTES = 512L * 1024
 	}
@@ -291,10 +292,39 @@ internal class NovelStore(context: Context) {
 				"i:" -> value.substring(2).toIntOrNull()?.let { edit.putInt(fullKey, it) }
 				"l:" -> value.substring(2).toLongOrNull()?.let { edit.putLong(fullKey, it) }
 				"f:" -> value.substring(2).toFloatOrNull()?.let { edit.putFloat(fullKey, it) }
-				"s:" -> edit.putString(fullKey, value.substring(2))
+				"s:" -> edit.putString(
+					fullKey,
+					if (key != HIGHLIGHTS) value.substring(2)
+					else EpubHighlight.encode(EpubHighlight.merge(highlights(id), EpubHighlight.decode(value.substring(2)))),
+				)
 			}
 		}
 		edit.apply()
+	}
+
+	// Kept with the book's other reading state, so backups and restores include it.
+	fun highlights(id: String): List<EpubHighlight> = EpubHighlight.decode(preferences.getString("$id.$HIGHLIGHTS", null))
+
+	fun saveHighlight(id: String, highlight: EpubHighlight) =
+		saveHighlights(id, highlights(id).filter { it.id != highlight.id } + highlight)
+
+	fun deleteHighlight(id: String, highlightId: Long) = saveHighlights(id, highlights(id).filter { it.id != highlightId })
+
+	private fun saveHighlights(id: String, items: List<EpubHighlight>) =
+		preferences.edit().putString("$id.$HIGHLIGHTS", EpubHighlight.encode(items.sortedBy { it.id })).apply()
+
+	/** Saves the place reached by listening, when no page is on screen to measure a scroll position. */
+	fun saveListeningPosition(id: String, chapter: Int, path: String, fraction: Float) {
+		val key = "$id.resume.$chapter"
+		preferences.edit()
+			.putLong("$key.revision", preferences.getLong("$key.revision", 0L) + 1L)
+			.putInt("$id.resume.chapter", chapter)
+			.putFloat("$id.$chapter.position", fraction.coerceIn(0f, 1f))
+			.putString("$key.fraction", fraction.coerceIn(0f, 1f).toDouble().toString())
+			.putString("$key.path", path)
+			.remove("$key.width").remove("$key.height").remove("$key.layout").remove("$key.locator")
+			.putLong("$id.lastOpened", System.currentTimeMillis())
+			.apply()
 	}
 
 	fun saveChapterPosition(id: String, chapter: Int, fraction: Float) {

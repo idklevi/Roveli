@@ -5,6 +5,11 @@ import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
 import android.webkit.WebView
+import android.graphics.Rect
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import kotlin.math.abs
@@ -20,6 +25,11 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 	var lineGuideEnabled: Boolean = false
 	var onLineGuideTap: ((String) -> Unit)? = null
 	var onLineGuideGestureEnd: (() -> Unit)? = null
+	/** Text selection actions as menu item id to title. */
+	var selectionActions: List<Pair<Int, Int>> = emptyList()
+	var onSelectionAction: ((Int) -> Unit)? = null
+	var hasHighlights: Boolean = false
+	var onHighlightTap: ((Long) -> Unit)? = null
 	var pagedReading: Boolean = false
 	var chapterStartInset: Int = 0
 		private set
@@ -76,18 +86,55 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 			}
 		}
 		if (direction != 0 && hitTestResult?.type == HitTestResult.UNKNOWN_TYPE && onHorizontalSwipe?.invoke(direction) == true) return true
-		if (toggle && lineGuideEnabled) {
-			val density = resources.displayMetrics.density
-			val x = event.x / density
-			val y = event.y / density
-			evaluateJavascript("window.roveliLineGuide&&window.roveliLineGuide.navigateAt($x,$y)") { result ->
-				onLineGuideTap?.invoke(result?.trim('"') ?: "none")
-			}
-		} else if (toggle) {
-			if (tapZone == 0) performClick() else onEdgeTap?.invoke(tapZone)
+		if (toggle) {
+			val x = event.x / resources.displayMetrics.density
+			val y = event.y / resources.displayMetrics.density
+			val zone = tapZone
+			if (hasHighlights) evaluateJavascript("window.roveliMarks&&window.roveliMarks.at($x,$y)") { result ->
+				val highlight = result?.trim('"')?.toLongOrNull()
+				if (highlight != null) onHighlightTap?.invoke(highlight) else onTap(x, y, zone)
+			} else onTap(x, y, zone)
 		}
 		if (event.actionMasked == MotionEvent.ACTION_UP && lineGuideEnabled && !tap) postDelayed({ onLineGuideGestureEnd?.invoke() }, 180L)
 		return handled
+	}
+
+	private fun onTap(x: Float, y: Float, zone: Int) {
+		if (lineGuideEnabled) {
+			evaluateJavascript("window.roveliLineGuide&&window.roveliLineGuide.navigateAt($x,$y)") { result ->
+				onLineGuideTap?.invoke(result?.trim('"') ?: "none")
+			}
+		} else if (zone == 0) performClick() else onEdgeTap?.invoke(zone)
+	}
+
+	override fun startActionMode(callback: ActionMode.Callback?, type: Int): ActionMode? =
+		super.startActionMode(callback?.let(::SelectionCallback), type)
+
+	/** Adds the reader's own actions in front of the usual Copy and Share. */
+	private inner class SelectionCallback(private val delegate: ActionMode.Callback) : ActionMode.Callback2() {
+
+		override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean =
+			delegate.onCreateActionMode(mode, menu).also { addActions(menu) }
+
+		override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean =
+			delegate.onPrepareActionMode(mode, menu).also { addActions(menu) }
+
+		private fun addActions(menu: Menu) {
+			for ((id, title) in selectionActions) {
+				if (menu.findItem(id) == null) menu.add(Menu.NONE, id, 0, title).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+			}
+		}
+
+		override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+			if (selectionActions.none { it.first == item.itemId }) return delegate.onActionItemClicked(mode, item)
+			onSelectionAction?.invoke(item.itemId)
+			return true
+		}
+
+		override fun onDestroyActionMode(mode: ActionMode) = delegate.onDestroyActionMode(mode)
+
+		override fun onGetContentRect(mode: ActionMode, view: View, outRect: Rect) =
+			(delegate as? ActionMode.Callback2)?.onGetContentRect(mode, view, outRect) ?: super.onGetContentRect(mode, view, outRect)
 	}
 
 	override fun performClick(): Boolean {
@@ -156,7 +203,7 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 		val id = org.json.JSONObject.quote(anchor)
 		evaluateJavascript("""(function(){var e=document.getElementById($id)||document.getElementsByName($id)[0];if(!e)return false;
 			var r=e.getBoundingClientRect();
-			if($pagedReading)window.scrollTo(Math.floor((r.left+scrollX+1)/innerWidth)*innerWidth,0);
+			if($pagedReading){var b=document.body;b.scrollLeft=Math.floor((r.left+b.scrollLeft+1)/innerWidth)*innerWidth}
 			else window.scrollTo(0,Math.max(0,r.top+scrollY-innerHeight*.15));return true})()""") {
 			postOnAnimation { postOnAnimation(onDone) }
 		}
@@ -208,7 +255,7 @@ class NovelWebView(context: Context, attrs: AttributeSet) : WebView(context, att
 			return
 		}
 		val encoded = org.json.JSONObject.quote(data.toString())
-		val script = """(function(){window.__roveliLocatorState='pending';var d=JSON.parse($encoded);function run(){try{var body=document.body;if(!body||d.path!==${org.json.JSONObject.quote(chapterPath)})throw 0;function valid(n){var p=n&&n.parentElement;return !!p&&!p.closest('#roveli-chapter-start-spacer,.kotatsu-chapter-end,script,style,noscript');}var nodes=[],parts=[],w=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),n,total=0;while((n=w.nextNode()))if(valid(n)){nodes.push(n);parts.push(n.nodeValue||'');total+=n.length;}var text=parts.join(''),offset=Math.max(0,Math.min(total,d.offset|0)),quote=String(d.quote||'');if(quote&&text.slice(offset,offset+quote.length)!==quote){var from=Math.max(0,offset-512),found=text.indexOf(quote,from);if(found<0||found>offset+512)throw 0;offset=found;}var node=null,local=0,base=0;for(var i=0;i<nodes.length;i++){if(offset<=base+nodes[i].length){node=nodes[i];local=offset-base;break;}base+=nodes[i].length;}if(!node)throw 0;var range=document.createRange();range.setStart(node,Math.min(local,node.length));range.collapse(true);var rect=range.getBoundingClientRect();if(!rect||!isFinite(rect.top))throw 0;var scroller=document.scrollingElement;if(scroller)scroller.style.scrollBehavior='auto';window.scrollTo(scrollX+rect.left-innerWidth*(Number(d.x)||0),scrollY+rect.top-innerHeight*(Number(d.y)||0));requestAnimationFrame(function(){requestAnimationFrame(function(){window.__roveliLocatorState='restored';});});}catch(e){window.__roveliLocatorState='miss';}}function ready(){requestAnimationFrame(function(){requestAnimationFrame(run);});}try{document.fonts&&document.fonts.ready?document.fonts.ready.then(ready):ready();}catch(e){ready();}setTimeout(function(){if(window.__roveliLocatorState==='pending')run();},800);return true;})()"""
+		val script = """(function(){window.__roveliLocatorState='pending';var d=JSON.parse($encoded);function run(){try{var body=document.body;if(!body||d.path!==${org.json.JSONObject.quote(chapterPath)})throw 0;function valid(n){var p=n&&n.parentElement;return !!p&&!p.closest('#roveli-chapter-start-spacer,.kotatsu-chapter-end,script,style,noscript');}var nodes=[],parts=[],w=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),n,total=0;while((n=w.nextNode()))if(valid(n)){nodes.push(n);parts.push(n.nodeValue||'');total+=n.length;}var text=parts.join(''),offset=Math.max(0,Math.min(total,d.offset|0)),quote=String(d.quote||'');if(quote&&text.slice(offset,offset+quote.length)!==quote){var from=Math.max(0,offset-512),found=text.indexOf(quote,from);if(found<0||found>offset+512)throw 0;offset=found;}var node=null,local=0,base=0;for(var i=0;i<nodes.length;i++){if(offset<=base+nodes[i].length){node=nodes[i];local=offset-base;break;}base+=nodes[i].length;}if(!node)throw 0;var range=document.createRange();range.setStart(node,Math.min(local,node.length));range.collapse(true);var rect=range.getBoundingClientRect();if(!rect||!isFinite(rect.top))throw 0;var scroller=document.scrollingElement;if(scroller)scroller.style.scrollBehavior='auto';if(${pagedReading})body.scrollLeft=Math.floor((body.scrollLeft+rect.left+1)/innerWidth)*innerWidth;else window.scrollTo(scrollX+rect.left-innerWidth*(Number(d.x)||0),scrollY+rect.top-innerHeight*(Number(d.y)||0));requestAnimationFrame(function(){requestAnimationFrame(function(){window.__roveliLocatorState='restored';});});}catch(e){window.__roveliLocatorState='miss';}}function ready(){requestAnimationFrame(function(){requestAnimationFrame(run);});}try{document.fonts&&document.fonts.ready?document.fonts.ready.then(ready):ready();}catch(e){ready();}setTimeout(function(){if(window.__roveliLocatorState==='pending')run();},800);return true;})()"""
 		evaluateJavascript(script) {
 			if (generation == locatorRestoreGeneration) pollLocatorRestore(generation, fallback, exactOffset, callback, 0)
 		}

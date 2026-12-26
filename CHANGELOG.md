@@ -1,4 +1,25 @@
-# Roveli 1.0.1 — Build 2070
+# Roveli 1.1.0 — Build 2071
+
+## New
+
+- Highlight passages in an EPUB in four colors and add notes. Select text to highlight it, and tap a highlight to change or delete it. "Highlights and notes" in the reader menu lists them all, jumps to any of them and shares them as text. Highlights are included in backups.
+- Read aloud keeps going with the screen off or while you use another app. Pause, skip or stop it from the notification, the lock screen or a new bar in the reader.
+- The paragraph being read is marked on the page. To start somewhere else, select text and choose "Read from here".
+- Read aloud pauses for calls and when headphones are unplugged.
+
+## Fixed
+
+- In paged reading, footnotes, search results and changes to the text settings could leave you on the wrong page.
+
+## Changed
+
+- Updated the comic sources. Sources that only offer text are left out because the comic reader cannot show them.
+
+## Known limits
+
+- On devices with an Android System WebView older than version 105, highlights are saved and listed but not colored on the page.
+
+## Roveli 1.0.1 — Build 2070
 
 ## New
 

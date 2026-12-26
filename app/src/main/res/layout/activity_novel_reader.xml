@@ -49,6 +49,28 @@
     android:contentDescription="@string/novel_clear_search" android:src="@drawable/abc_ic_clear_material"
     android:visibility="gone" />
   </LinearLayout>
+  <LinearLayout android:id="@+id/speech_bar" android:layout_width="match_parent"
+   android:layout_height="56dp" android:layout_gravity="bottom" android:layout_marginHorizontal="12dp"
+   android:clickable="true" android:focusable="true" android:gravity="center_vertical"
+   android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="4dp" android:visibility="gone">
+   <TextView android:id="@+id/speech_progress" android:layout_width="0dp" android:layout_height="wrap_content"
+    android:layout_weight="1" android:ellipsize="end" android:maxLines="2" android:textSize="13sp" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/speech_previous"
+    android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/novel_speech_previous" android:src="@drawable/ic_speech_previous" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/speech_toggle"
+    android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/novel_speech_pause" android:src="@drawable/ic_action_pause" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/speech_next"
+    android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/novel_speech_next" android:src="@drawable/ic_speech_next" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/speech_timer"
+    android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/novel_sleep_timer" android:src="@drawable/ic_timer" />
+   <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/speech_stop"
+    android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/novel_stop_tts" android:src="@drawable/ic_speech_stop" />
+  </LinearLayout>
   <LinearLayout android:id="@+id/reader_actions" android:layout_width="match_parent"
    android:layout_height="48dp" android:layout_gravity="bottom" android:clickable="true" android:focusable="true"
    android:contentDescription="@string/reader_actions">
