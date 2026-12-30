@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.network.webview
 
+import org.koitharu.kotatsu.core.network.webview.SafeWebViewClient.Companion.isRendererGone
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -7,7 +8,6 @@ import android.util.Log
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.annotation.MainThread
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
@@ -199,7 +199,7 @@ class WebViewRequestInterceptorExecutor @Inject constructor(
     }
 
     @MainThread
-    private fun obtainWebView(): WebView = webViewCached?.get() ?: WebView(context).also { webView ->
+    private fun obtainWebView(): WebView = webViewCached?.get()?.takeUnless { it.isRendererGone } ?: WebView(context).also { webView ->
         webView.apply {
             configureForParser(null)
             prepareDetachedParserViewport()
@@ -217,7 +217,7 @@ class WebViewRequestInterceptorExecutor @Inject constructor(
         // The next serialized capture replaces the document with loadUrl().
         Log.d(TAG_VRF, "Releasing WebView for reuse")
         runCatching { webView.evaluateJavascript("window.stop(); void 0", null) }
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = SafeWebViewClient()
         webView.webChromeClient = WebChromeClient()
         Log.d(TAG_VRF, "WebView released")
     }

@@ -67,6 +67,7 @@
 		android:id="@+id/fab"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:layout_gravity="top|end"
 		android:layout_marginHorizontal="16dp"
 		android:text="@string/_continue"
 		android:visibility="gone"
@@ -75,7 +76,6 @@
 		app:layout_anchorGravity="top|end"
 		app:layout_behavior="org.koitharu.kotatsu.main.ui.MainActionButtonBehavior"
 		app:layout_dodgeInsetEdges="bottom"
-		app:layout_insetEdge="bottom"
 		tools:ignore="InconsistentLayout"
 		tools:visibility="visible" />
 

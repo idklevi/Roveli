@@ -7,6 +7,7 @@ import android.graphics.ColorFilter
 import android.graphics.PixelFormat
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import androidx.core.graphics.ColorUtils
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.animation.ArgbEvaluatorCompat
@@ -25,6 +26,7 @@ class AnimatedPlaceholderDrawable(context: Context) : Drawable(), Animatable, Ti
 	private val period = context.getAnimationDuration(R.integer.config_longAnimTime) * 2
 	private val timeAnimator = TimeAnimator()
 	private var currentAlpha: Int = 255
+	private var lastDrawnAt = 0L
 
 	init {
 		timeAnimator.setTimeListener(this)
@@ -32,6 +34,7 @@ class AnimatedPlaceholderDrawable(context: Context) : Drawable(), Animatable, Ti
 	}
 
 	override fun draw(canvas: Canvas) {
+		lastDrawnAt = SystemClock.uptimeMillis()
 		if (!isRunning && period > 0) {
 			updateColor()
 			start()
@@ -53,7 +56,9 @@ class AnimatedPlaceholderDrawable(context: Context) : Drawable(), Animatable, Ti
 	override fun setColorFilter(colorFilter: ColorFilter?) = Unit
 
 	override fun onTimeUpdate(animation: TimeAnimator?, totalTime: Long, deltaTime: Long) {
-		callback?.also {
+		// A crossfade keeps this drawable attached after replacing it, and it would redraw the screen forever.
+		// Drawing it starts the animation again.
+		callback?.takeIf { SystemClock.uptimeMillis() - lastDrawnAt < IDLE_TIMEOUT }?.also {
 			updateColor()
 			it.invalidateDrawable(this)
 		} ?: stop()
@@ -68,6 +73,10 @@ class AnimatedPlaceholderDrawable(context: Context) : Drawable(), Animatable, Ti
 	}
 
 	override fun isRunning(): Boolean = timeAnimator.isStarted
+
+	private companion object {
+		const val IDLE_TIMEOUT = 500L
+	}
 
 	private fun updateColor() {
 		if (period <= 0f) {

@@ -33,7 +33,7 @@ import android.webkit.MimeTypeMap
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import org.koitharu.kotatsu.core.network.webview.SafeWebViewClient
 import android.widget.Toast
 import androidx.core.text.HtmlCompat
 import androidx.core.text.inSpans
@@ -140,6 +140,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	/** The paragraphs last handed to the page. The same list instance means the page already has them. */
 	private var pageParagraphs: List<String>? = null
 	private var marksReady = false
+	/** The chapter could not be read, so its place and progress must not be saved. */
+	private var chapterFailed = false
 	private var pendingHighlight: EpubHighlight? = null
 	private var pendingAnchor: String? = null
 	private var pendingSearch: String? = null
@@ -497,6 +499,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	}
 
 	private fun beginReadingSession() {
+		if (chapterFailed) return
 		if (!::item.isInitialized || !documentReady || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
 		if (activeSince == 0L) {
 			activeSince = SystemClock.elapsedRealtime()
@@ -658,7 +661,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 
 	private fun persist() {
 		viewBinding.text.removeCallbacks(saveAfterScroll)
-		if (::item.isInitialized && documentReady && !isIncognito) {
+		if (::item.isInitialized && documentReady && !chapterFailed && !isIncognito) {
 			saveLineGuideAnchor()
 			val book = item
 			val index = chapter
@@ -714,6 +717,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		pendingSearch = null
 		chapter = index.coerceIn(item.book.chapters.indices)
 		documentReady = false
+		chapterFailed = false
 		viewBinding.text.alpha = 0f
 		positionSaveGeneration++
 		viewBinding.chapterScroll.isEnabled = false
@@ -733,7 +737,13 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		viewBinding.previousChapter.isEnabled = chapter > 0
 		viewBinding.nextChapter.isEnabled = chapter < item.book.chapters.lastIndex
 		val archive = store.file(item.id)
-		viewBinding.text.webViewClient = object : WebViewClient() {
+		viewBinding.text.webViewClient = object : SafeWebViewClient() {
+			@androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.O)
+			override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+				onRendererGone()
+				return super.onRenderProcessGone(view, detail)
+			}
+
 			override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
 				if (!request.isForMainFrame) return true
 				if (request.url.host != ORIGIN || request.url.scheme != "https") {
@@ -771,7 +781,16 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 						if (path.startsWith("__assets/fonts/")) fontStream(path.removePrefix("__assets/fonts/"))
 						else resourceStream(archive, path)
 					} else blocked()
-				}.getOrElse { blocked() }
+				}.getOrElse { error ->
+					if (!request.isForMainFrame) return@getOrElse blocked()
+					android.util.Log.w("NovelReader", "Could not show a chapter", error)
+					runOnUiThread { if (documentGeneration == generation) chapterFailed = true }
+					val (background, foreground) = NovelTextSettings.colors(store.settings(), darkTheme)
+					val message = android.text.TextUtils.htmlEncode(getString(R.string.novel_load_failed))
+					WebResourceResponse("text/html", "UTF-8", ByteArrayInputStream(
+						"<meta name='viewport' content='width=device-width, initial-scale=1'><body style='background:$background;color:$foreground;font:18px sans-serif;padding:96px 24px'>$message</body>".toByteArray(),
+					))
+				}
 			}
 
 			override fun onPageFinished(view: WebView, finished: String) {
@@ -809,9 +828,12 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 									applyHighlights()
 									onSpeechChanged(speech.state.value)
 								}
-								if (restoreSavedInstancePosition) {
+								// The first frame of a new page view can throw a restored place back to the top.
+								val mayBeReset = savedLocator == null && position > 0f
+								if (restoreSavedInstancePosition || mayBeReset) {
 									viewBinding.text.postDelayed({
-										if (!isDestroyed && documentGeneration == generation) {
+										if (!isDestroyed && documentGeneration == generation &&
+											(restoreSavedInstancePosition || viewBinding.text.readingFraction() == 0f)) {
 											viewBinding.text.scrollToFraction(position)
 											updateProgress()
 										}
@@ -837,6 +859,26 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		}
 		viewBinding.text.loadUrl(url)
 		invalidateOptionsMenu()
+	}
+
+	/** Android closed the page renderer to free memory, and its view is dead. Start again at the saved place. */
+	private fun onRendererGone() {
+		if (documentReady) {
+			restorePosition = position()
+			// The last scroll may not be saved yet, and the older saved place would win over it.
+			persist()
+		}
+		documentReady = false
+		documentGeneration++
+		if (isFinishing || isDestroyed) return
+		val now = android.os.SystemClock.elapsedRealtime()
+		val isRepeated = lastRendererLoss > 0L && now - lastRendererLoss < 10_000L
+		lastRendererLoss = now
+		if (isRepeated) {
+			// Do not keep reopening a page that the device cannot show.
+			toast(R.string.novel_load_failed)
+			finish()
+		} else recreate()
 	}
 
 	private fun followLink(target: Int, anchor: String?) {
@@ -1668,6 +1710,8 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		const val HIGHLIGHTS = 11
 		const val HIGHLIGHT_COLOR = "highlightColor"
 		val HIGHLIGHT_INKS = intArrayOf(0xFFFFCA28.toInt(), 0xFF66BB6A.toInt(), 0xFF42A5F5.toInt(), 0xFFEC6090.toInt())
+		/** Outlives the screen, which is created again after each loss. */
+		private var lastRendererLoss = 0L
 		const val MAX_CHAPTER = 8L * 1024 * 1024
 
 		fun blocked() = WebResourceResponse("text/plain", "UTF-8", 404, "Not found", emptyMap(),
@@ -1681,7 +1725,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			return zip.getInputStream(entry).use { input ->
 				ByteArrayOutputStream().use { output ->
 					input.copyBounded(output, MAX_CHAPTER)
-					output.toString("UTF-8")
+					EpubMarkup.decode(output.toByteArray())
 				}
 			}
 		}

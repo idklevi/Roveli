@@ -457,6 +457,55 @@ class NovelReaderChapterHandoffTest {
 		}
 	}
 
+	@Test fun losingThePageRendererReopensTheBookAtTheSamePlace(): Unit = runBlocking {
+		org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 26)
+		hiltRule.inject()
+		val title = "Renderer regression ${System.nanoTime()}"
+		val fixture = File(context.cacheDir, "${title.hashCode()}.epub")
+		var id: String? = null
+		try {
+			writeCompletionFixture(fixture, title)
+			novels.importEpub(Uri.fromFile(fixture))
+			val book = novels.store.list().single { it.book.title == title }
+			id = book.id
+			ActivityScenario.launch<NovelReaderActivity>(Intent(context, NovelReaderActivity::class.java).putExtra("book", book.id)).use { scenario ->
+				awaitCondition { scenarioView(scenario) { it.booleanField("documentReady") } }
+				// The page settles on its saved place first, which would undo an earlier jump.
+				SystemClock.sleep(1_000)
+				scenario.onActivity { it.viewBinding.text.scrollToFraction(.4f) }
+				SystemClock.sleep(500)
+				val (before, place) = scenarioView(scenario) { it.viewBinding.text to it.viewBinding.text.readingFraction() }
+				assertEquals("Jumped into the chapter", .4f, place, .05f)
+				scenario.onActivity { it.viewBinding.text.loadUrl("chrome://crash") }
+				awaitCondition { scenarioView(scenario) { it.viewBinding.text !== before && it.booleanField("documentReady") } }
+				SystemClock.sleep(1_000)
+				assertEquals("Reopened at the same place", place, scenarioView(scenario) { it.viewBinding.text.readingFraction() }, .02f)
+			}
+		} finally {
+			id?.let(novels.store::delete)
+			fixture.delete()
+		}
+	}
+
+	@Test fun deeplyNestedPagesDoNotOverflowTheStack() {
+		val file = File(context.cacheDir, "nested-${System.nanoTime()}.epub")
+		try {
+			ZipOutputStream(file.outputStream()).use { zip ->
+				fun write(path: String, content: String) {
+					zip.putNextEntry(ZipEntry(path)); zip.write(content.toByteArray()); zip.closeEntry()
+				}
+				write("META-INF/container.xml", """<container><rootfiles><rootfile full-path="b.opf"/></rootfiles></container>""")
+				write("b.opf", """<package xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:title>Nested</dc:title></metadata>
+					<manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>""")
+				write("a.xhtml", "<html><head><title>x</title></head><body>${"<div>".repeat(6000)}Story${"</div>".repeat(6000)}</body></html>")
+			}
+			val error = runCatching { java.util.zip.ZipFile(file).use(EpubParser::parse) }.exceptionOrNull()
+			assertTrue("Unexpected $error", error == null || error is Exception)
+		} finally {
+			file.delete()
+		}
+	}
+
 	@Test fun jumpsTurnToTheRightPageInPagedMode(): Unit = runBlocking {
 		hiltRule.inject()
 		val title = "Paged jumps ${System.nanoTime()}"

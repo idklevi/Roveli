@@ -4,6 +4,7 @@ import android.animation.TimeAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Animatable
+import android.os.SystemClock
 import androidx.annotation.StyleRes
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import coil3.Image
@@ -27,6 +28,7 @@ class AnimatedFaviconDrawable(
 	private val interpolator = FastOutSlowInInterpolator()
 	private val period = context.getAnimationDuration(R.integer.config_longAnimTime) * 2
 	private val timeAnimator = TimeAnimator()
+	private var lastDrawnAt = 0L
 
 	private var colorHigh = MaterialColors.harmonize(colorForeground, currentBackgroundColor)
 	private var colorLow = ArgbEvaluatorCompat.getInstance().evaluate(0.3f, colorHigh, currentBackgroundColor)
@@ -37,6 +39,7 @@ class AnimatedFaviconDrawable(
 	}
 
 	override fun draw(canvas: Canvas) {
+		lastDrawnAt = SystemClock.uptimeMillis()
 		if (!isRunning && period > 0) {
 			updateColor()
 			start()
@@ -45,7 +48,8 @@ class AnimatedFaviconDrawable(
 	}
 
 	override fun onTimeUpdate(animation: TimeAnimator?, totalTime: Long, deltaTime: Long) {
-		callback?.also {
+		// See AnimatedPlaceholderDrawable: once replaced by the icon, this must not redraw the screen forever.
+		callback?.takeIf { SystemClock.uptimeMillis() - lastDrawnAt < IDLE_TIMEOUT }?.also {
 			updateColor()
 			it.invalidateDrawable(this)
 		} ?: stop()
@@ -77,6 +81,10 @@ class AnimatedFaviconDrawable(
 		val fraction = abs((System.currentTimeMillis() % period) - ph) / ph.toFloat()
 		currentForegroundColor = ArgbEvaluatorCompat.getInstance()
 			.evaluate(interpolator.getInterpolation(fraction), colorLow, colorHigh)
+	}
+
+	private companion object {
+		const val IDLE_TIMEOUT = 500L
 	}
 
 	class Factory(

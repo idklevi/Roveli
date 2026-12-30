@@ -84,7 +84,7 @@ class NovelLibraryRepository @Inject constructor(
 						runCatching {
 							val bytes = java.io.ByteArrayOutputStream()
 							archive.getInputStream(entry).use { it.copyBounded(bytes, 8_388_608) }
-							Jsoup.parse(bytes.toString("UTF-8")).body().text().length
+							Jsoup.parse(EpubMarkup.decode(bytes.toByteArray())).body().text().length
 						}.getOrDefault(1)
 					}
 				})

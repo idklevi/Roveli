@@ -1,4 +1,16 @@
-# Roveli 1.1.0 — Build 2071
+# Roveli 1.1.1 — Build 2072
+
+## Fixed
+
+- The app no longer closes when Android shuts down the page view to free memory. The book reopens at the same place.
+- Some books showed blank chapters because of the way their pages were written. They now show their text.
+- Books that are not saved as UTF-8 showed wrong characters in place of accents and quotation marks.
+- A book with very deeply nested pages could close the app while it was being added.
+- When a chapter cannot be shown, the reader says so and keeps your saved place.
+- If the phone's speech engine stops or updates while reading aloud, playback pauses and tells you. Press play to carry on; restarting Roveli is no longer needed.
+- The main screen no longer redraws constantly while nothing is moving, which used battery.
+
+## Roveli 1.1.0 — Build 2071
 
 ## New
 

@@ -89,6 +89,20 @@ class NovelSpeechPlayer @Inject internal constructor(
 		pause()
 	}
 	private val onIdle = Runnable { stop() }
+	private var silentChecks = 0
+
+	/** An engine that is closed while it speaks never reports back, so notice when it has gone quiet. */
+	private val onCheckEngine = object : Runnable {
+		override fun run() {
+			if (state.value?.isPlaying != true) return
+			val isBusy = chapterJob?.isActive == true || runCatching { engine?.isSpeaking }.getOrNull() == true
+			silentChecks = if (isBusy) 0 else silentChecks + 1
+			if (silentChecks >= MAX_SILENT_CHECKS) {
+				onFailed()
+				releaseEngine()
+			} else handler.postDelayed(this, ENGINE_CHECK_INTERVAL)
+		}
+	}
 
 	private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
 		when (change) {
@@ -125,6 +139,9 @@ class NovelSpeechPlayer @Inject internal constructor(
 			startService()
 			claimMediaButtons()
 			speakParagraph()
+			silentChecks = 0
+			handler.removeCallbacks(onCheckEngine)
+			handler.postDelayed(onCheckEngine, ENGINE_CHECK_INTERVAL)
 		}
 	}
 
@@ -140,6 +157,7 @@ class NovelSpeechPlayer @Inject internal constructor(
 		engine?.stop()
 		chapterJob?.cancel()
 		handler.removeCallbacks(onSleep)
+		handler.removeCallbacks(onCheckEngine)
 		sleepDeadline = 0L
 		if (wakeLock.isHeld) wakeLock.release()
 		unregisterNoisyReceiver()
@@ -205,7 +223,11 @@ class NovelSpeechPlayer @Inject internal constructor(
 	private fun speakSegment() {
 		val text = segments.getOrNull(segment) ?: return onSegmentDone()
 		val id = (++utterance).toString()
-		if (engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) onFailed()
+		if (engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
+			onFailed()
+			// The engine may have been updated or removed, and this connection never recovers. Play connects again.
+			releaseEngine()
+		}
 	}
 
 	private fun onSegmentDone() {
@@ -311,12 +333,17 @@ class NovelSpeechPlayer @Inject internal constructor(
 		engine = TextToSpeech(context) { result -> handler.post { onEngineReady(result == TextToSpeech.SUCCESS) } }
 	}
 
+	private fun releaseEngine() {
+		runCatching { engine?.shutdown() }
+		engine = null
+		isEngineReady = false
+	}
+
 	private fun onEngineReady(success: Boolean) {
 		val ready = whenReady
 		whenReady = null
 		if (!success) {
-			engine?.shutdown()
-			engine = null
+			releaseEngine()
 			mutableState.value = null
 			Toast.makeText(context, R.string.novel_tts_unavailable, Toast.LENGTH_SHORT).show()
 			return
@@ -397,6 +424,8 @@ class NovelSpeechPlayer @Inject internal constructor(
 
 	internal companion object {
 		const val SILENCE_RATE = 8_000
+		const val ENGINE_CHECK_INTERVAL = 3_000L
+		const val MAX_SILENT_CHECKS = 5
 		const val IDLE_TIMEOUT = 15 * 60_000L
 		const val WAKE_LOCK_TIMEOUT = 10 * 60_000L
 

@@ -1,12 +1,22 @@
 package org.koitharu.kotatsu.browser
 
 import android.graphics.Bitmap
+import android.os.Build
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import androidx.annotation.RequiresApi
+import org.koitharu.kotatsu.core.network.webview.SafeWebViewClient
+import org.koitharu.kotatsu.core.util.ext.findActivity
 
 open class BrowserClient(
 	private val callback: BrowserCallback,
-) : WebViewClient() {
+) : SafeWebViewClient() {
+
+	@RequiresApi(Build.VERSION_CODES.O)
+	override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+		(view.context.findActivity() as? BaseBrowserActivity)?.finish()
+		return super.onRenderProcessGone(view, detail)
+	}
 
 	/**
 	 * https://stackoverflow.com/questions/57414530/illegalstateexception-reasonphrase-cant-be-empty-with-android-webview

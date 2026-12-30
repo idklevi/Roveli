@@ -32,7 +32,13 @@ internal object EpubParser {
 
 	private data class Item(val path: String, val media: String, val properties: Set<String>)
 
-	fun parse(zip: ZipFile): EpubBook {
+	fun parse(zip: ZipFile): EpubBook = try {
+		read(zip)
+	} catch (e: StackOverflowError) {
+		throw IllegalArgumentException("The EPUB is nested too deeply", e)
+	}
+
+	private fun read(zip: ZipFile): EpubBook {
 		val container = xml(zip, "META-INF/container.xml")
 		val packagePath = container.descendants("rootfile").first().getAttribute("full-path")
 		val opf = xml(zip, packagePath)
@@ -133,7 +139,7 @@ internal object EpubParser {
 				output.toByteArray()
 			}
 		}
-		val document = Jsoup.parse(bytes.toString(Charsets.UTF_8))
+		val document = Jsoup.parse(EpubMarkup.decode(bytes))
 		document.select("head,script,style,noscript,nav,svg,math,[hidden],[aria-hidden=true],[role=doc-pagebreak]").remove()
 		document.getAllElements().filter { element ->
 			element.attributes().any { attribute -> attribute.key.endsWith(":type", ignoreCase = true) && attribute.value.split(Regex("\\s+")).any { it.equals("pagebreak", true) } }
@@ -214,8 +220,19 @@ internal object EpubParser {
 	}
 
 	private fun Element.descendants(name: String): List<Element> {
-		val nodes = getElementsByTagNameNS("*", name)
-		return List(nodes.length) { nodes.item(it) as Element }
+		// Android's getElementsByTagNameNS() is recursive and overflows the stack on deeply nested pages.
+		val result = ArrayList<Element>()
+		var node: Node? = firstChild
+		while (node != null) {
+			if (node is Element && node.localName == name) result += node
+			var next = node.firstChild
+			while (next == null && node != null && node !== this) {
+				next = node.nextSibling
+				if (next == null) node = node.parentNode
+			}
+			node = next
+		}
+		return result
 	}
 
 	private fun String.cleanTitle() = trim().replace(Regex("\\s+"), " ")

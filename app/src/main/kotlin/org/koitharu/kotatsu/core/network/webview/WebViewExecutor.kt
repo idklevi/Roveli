@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.network.webview
 
+import org.koitharu.kotatsu.core.network.webview.SafeWebViewClient.Companion.isRendererGone
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -12,7 +13,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebChromeClient
-import android.webkit.WebViewClient
 import androidx.annotation.MainThread
 import androidx.core.view.doOnLayout
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -144,7 +144,7 @@ class WebViewExecutor @Inject constructor(
                         }
                     }
 
-                    webView.webViewClient = object : WebViewClient() {
+                    webView.webViewClient = object : SafeWebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                             val url = request?.url ?: return false
                             val requestHost = url.host
@@ -267,7 +267,7 @@ class WebViewExecutor @Inject constructor(
 					webView.webChromeClient = WebChromeClient()
 					if (isThrowaway) {
 						runCatching { webView.stopLoading() }
-						webView.webViewClient = WebViewClient()
+						webView.webViewClient = SafeWebViewClient()
 						host?.let { detachFromHost(webView, it) }
 						runCatching { webView.destroy() }
 					} else {
@@ -424,7 +424,8 @@ class WebViewExecutor @Inject constructor(
 	}
 
     @MainThread
-    private fun obtainWebView(): WebView = webViewCached?.get() ?: WebView(context).also {
+    private fun obtainWebView(): WebView = webViewCached?.get()?.takeUnless { it.isRendererGone } ?: WebView(context).also {
+        it.webViewClient = SafeWebViewClient()
         it.configureForParser(null)
         it.prepareDetachedParserViewport()
         webViewCached = WeakReference(it)
@@ -441,7 +442,7 @@ class WebViewExecutor @Inject constructor(
 		}
 		runCatching { webView.stopLoading() }
 		runCatching { webView.onPause() }
-		webView.webViewClient = WebViewClient()
+		webView.webViewClient = SafeWebViewClient()
 		webView.webChromeClient = null
 		runCatching { webView.loadUrl("about:blank") }
 		runCatching { webView.clearHistory() }
@@ -464,7 +465,7 @@ class WebViewExecutor @Inject constructor(
 	@MainThread
 	private fun WebView.reset() {
 		stopLoading()
-		webViewClient = WebViewClient()
+		webViewClient = SafeWebViewClient()
 		settings.userAgentString = defaultUserAgent
 		loadDataWithBaseURL(null, " ", "text/html", null, null)
 		clearHistory()
