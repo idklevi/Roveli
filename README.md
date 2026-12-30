@@ -1,45 +1,119 @@
-<p align="center"><img src="docs/assets/banners/readme-editorial.webp" width="760" alt="Roveli — Your stories, one place. The original green monster alongside Roveli’s Android library and EPUB reader."></p>
+<h1 align="center"><img src="docs/readme/b/hero.webp" width="100%" alt="Roveli. The monster that keeps your place. A phone stands in a night sea like a lighthouse, with Roveli’s green monster on top shining a beam across the water."></h1>
 
-**[Download Roveli for Android](https://github.com/idklevi/Roveli/releases/download/v1.1.1/Roveli-v1.1.1.apk)** · Version 1.1.1
+<p align="center">
+  <b>EPUBs and comics on one shelf, open at the line where you stopped.</b><br>
+  Free and open source, for Android 6.0 and up.
+</p>
 
-[Release notes](https://github.com/idklevi/Roveli/releases/tag/v1.1.1) · [Screenshots](docs/SCREENSHOTS.md) · [Getting started](docs/GETTING_STARTED.md)
+<p align="center">
+  <a href="https://github.com/idklevi/Roveli/releases/latest"><img src="docs/readme/shared/download.webp" width="240" alt="Download Roveli for Android"></a>
+</p>
 
-Version 1.1.1 fixes crashes and blank chapters. Version 1.1.0 added highlights and notes, and read aloud that keeps going with the screen off. See the [changelog](CHANGELOG.md) and the [appearance guide](docs/LIBRARY_APPEARANCE.md).
+<p align="center">
+  <a href="#keep-your-place">Watch it work</a> ·
+  <a href="docs/FEATURES.md">All features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="CHANGELOG.md">What’s new</a>
+</p>
 
-Roveli is a free, open-source Android reader for EPUBs and comics. Build a personal library, read offline, and return to the passage or page where you left off.
+<br>
 
-## A shelf for everything you read
+You put the phone down in the middle of a sentence. The bus came, or you fell asleep. Two days later the app has forgotten, and you're thumbing through a chapter looking for something you half remember.
 
-Keep EPUBs, comics, and multi-volume series in one library. **On device** shows what is ready to read offline. Roveli recognizes EPUB series metadata and lets you adjust the volume order. Reading history and bookmarks give you two ways back into a book.
+Roveli was built so that stops happening, whether you were reading a novel or a comic.
 
-<p><a href="docs/screenshots/library.png"><img src="docs/assets/showcase/library-editorial.webp" width="430" alt="The on-device library showing One More Lantern and the illustrated Tidemark Letters covers"></a></p>
+<br>
 
-[See the series shelf](docs/SCREENSHOTS.md#series-management) · [See the comic reader](docs/SCREENSHOTS.md#comic-reading)
+<a id="keep-your-place"></a>
+<img src="docs/readme/b/scene-place.webp" width="100%" alt="Recording: a novel is open partway through a chapter. The app is closed and stopped, then reopened. Tapping Continue returns to the same line. Text reads: Close it. Kill it. Same line.">
 
-## Make the page yours
+Roveli stores the passage itself, so changing the font doesn't lose it either. The recording above includes a force stop, which is the rudest thing you can do to an Android app.
 
-Go immersive, tune typeface and spacing, or use **Line Guide** to keep your place on a line. The EPUB page palette is independent of the app’s light, dark, or AMOLED theme.
+<br>
 
-<p><a href="docs/screenshots/line-guide.png"><img src="docs/screenshots/line-guide.png" width="310" alt="An active Line Guide highlights one passage in The Glass Tide"></a></p>
+<img src="docs/readme/b/scene-highlight.webp" width="100%" alt="Recording: a sentence is selected and highlighted, changed to green, and given the note “Then who lit the lamp?” Text reads: Argue with your books.">
 
-[Watch the reader controls](docs/SCREENSHOTS.md#recordings) · [Explore themes and typography](docs/SCREENSHOTS.md#appearance-and-customization)
+Four colors, and a note on any highlight. **Highlights and notes** lists them for the whole book, takes you back to any of them, and shares them as text. They're included in backups.
 
-### Pick up the next chapter
+<br>
 
-The opt-in **Reading Companion** offers reminders, estimated time remaining, next-volume suggestions, and weekly recaps. Reading goals, achievements, and streaks show how your habits change over time. Quiet hours and lock-screen privacy controls let you decide how reminders appear. [See Reading Companion and statistics](docs/SCREENSHOTS.md#reading-companion-and-statistics).
+<img src="docs/readme/b/scene-comic.webp" width="100%" alt="Recording: a short comic starring the Roveli monster is opened and swiped through page by page. Text reads: Comics get the same treatment.">
 
-### Open EPUBs from Android
+CBZ and ZIP archives sit beside your novels, with the same history and bookmarks. Read them page by page in either direction, or as one long scroll.
 
-From a file manager or another app, use **Open with Roveli** to start a single EPUB. Use **Share to Roveli** to import a selection of EPUBs, then review the import summary before opening the library. [See Android integration](docs/SCREENSHOTS.md#android-integration).
+<br>
 
-## Install and update
+<img src="docs/readme/b/scene-guide.webp" width="100%" alt="Recording: Line Guide moves down a page, keeping one line dark while the rest is faded. Text reads: One line at a time.">
 
-Version **1.1.1** is build **2072** and is signed with the same certificate as the earlier previews, so it installs over them. It supports **Android 6.0 (API 23) or later** on **ARM64 and ARMv7**. Android may ask you to allow installation from the app that opens the APK.
+If your eyes slide off the page, Line Guide gives them somewhere to land. OpenDyslexic is one of nine built-in typefaces.
 
-Internal test builds use a different certificate. Keep your existing installation until you have reviewed the [backup and migration guide](docs/BACKUP_AND_MIGRATION.md). See [known issues](docs/KNOWN_ISSUES.md) and the [build guide](docs/BUILDING.md).
+<br>
 
-## Privacy and open source
+<img src="docs/readme/b/scene-listen.webp" width="100%" alt="Recording: Roveli reads a chapter aloud and marks each paragraph as it goes. Text reads: Rest your eyes, not the story.">
 
-The app stores reading progress, bookmarks, and statistics on your device. Incognito omits new progress, activity, and achievements from that session. Update checks and optional online features can contact their configured services. [Privacy details](docs/PRIVACY.md).
+Control it from the lock screen. It pauses for calls and when headphones come out, and a sleep timer stops it for you.
 
-[Contribute](CONTRIBUTING.md) · [Report an issue](https://github.com/idklevi/Roveli/issues) · [Security policy](SECURITY.md) · [GPL-3.0 license](LICENSE) · [Upstream and third-party credits](THIRD_PARTY_NOTICES.md)
+<br>
+
+<img src="docs/readme/b/scene-series.webp" width="100%" alt="The four volumes of The Tidemark Letters in order, in Roveli’s dark theme. Text reads: Finish one. The next one’s already there.">
+
+If an EPUB says which series it belongs to, Roveli uses that. If it's wrong or missing, you can sort the volumes yourself.
+
+<br>
+
+## Same page, your light
+
+<img src="docs/readme/shared/page-colors.webp" width="100%" alt="One page of text shown in strips of white, sepia, mint, dark and AMOLED black, with the same sentences running through all five">
+
+That's one real page, sliced across five of the page colors. Size, spacing, margins and alignment change live while you watch.
+
+<br>
+
+## Also aboard
+
+| | |
+|---|---|
+| **Search the whole book** | Results come back by chapter, with the matching line. |
+| **Footnotes that return** | Follow a note, press Back, and you're where you were. |
+| **Reading Companion** | Optional reminders, goals, streaks and a weekly recap, with quiet hours. |
+| **Incognito** | Read something without it touching your history or statistics. |
+| **Free ebook catalogs** | Browse Project Gutenberg, Standard Ebooks and the Internet Archive from inside the app. |
+| **Open with, Share to** | Send EPUBs to Roveli from your files or any other app. |
+
+The [screenshot gallery](docs/SCREENSHOTS.md) shows more, and the [feature list](docs/FEATURES.md) has the rest.
+
+## Install
+
+1. Get the APK from the [latest release](https://github.com/idklevi/Roveli/releases/latest).
+2. Open it and allow the install if Android asks.
+3. Open an EPUB from your files and choose **Roveli**. [Getting started](docs/GETTING_STARTED.md) covers comics and folders.
+
+| Works on | |
+|---|---|
+| Android | 6.0 (API 23) or newer |
+| Processors | ARM64 and ARMv7 |
+| Updating | Installs over earlier public releases and keeps your library |
+
+Check the [known issues](docs/KNOWN_ISSUES.md) before you move an existing library, and [make a backup](docs/BACKUP_AND_MIGRATION.md).
+
+## What leaves your phone
+
+Your library, progress, highlights and statistics don't. There are no ads or analytics. Update checks and optional online features contact the services they need, all listed in [Privacy](docs/PRIVACY.md).
+
+## Build it
+
+Kotlin, Material 3, Room and Coil, with a WebView for EPUB pages and a native reader for comics. You'll need JDK 17 and the Android SDK.
+
+```sh
+git clone https://github.com/idklevi/Roveli.git
+cd Roveli
+./gradlew :app:assembleDebug
+```
+
+[Build guide](docs/BUILDING.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/idklevi/Roveli/issues)
+
+## Credits
+
+Roveli is built on [Kotatsu](https://github.com/KotatsuApp/Kotatsu) and [Kotatsu-Redo](https://github.com/Kotatsu-Redo/Kotatsu-Redo). [LNReader](https://github.com/lnreader/lnreader) shaped its EPUB library. See the full [credits and notices](THIRD_PARTY_NOTICES.md).
+
+Released under [GPL-3.0](LICENSE). *The Tidemark Letters* and the comic in these recordings are original [demo content](docs/DEMO_CONTENT_CREDITS.md).
