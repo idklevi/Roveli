@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.github
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -54,7 +55,15 @@ class VersionIdTest {
 
 	@Test
 	fun testCurrentVersion() {
-		val expected = VersionId("1.1.1")
+		val expected = VersionId("1.1.2")
 		assertEquals(expected, parseReleaseVersion(BuildConfig.VERSION_NAME))
+	}
+
+	@Test
+	fun `the changelog in the app is the published one and covers this version`() {
+		val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "CHANGELOG.md").isFile }
+		val published = File(root, "CHANGELOG.md").readText()
+		assertEquals(published, File(root, "app/src/main/assets/roveli-changelog.md").readText())
+		assertTrue(published.startsWith("# Roveli ${BuildConfig.VERSION_NAME} "))
 	}
 }

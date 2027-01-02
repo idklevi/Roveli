@@ -1873,7 +1873,6 @@ class EpubStatisticsIntegrationTest {
 				notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE).toString(),
 				visibleNotificationText,
 			))
-			val shadeRoot = checkNotNull(uiAutomation.rootInActiveWindow)
 			fun findClearAll(node: android.view.accessibility.AccessibilityNodeInfo): android.view.accessibility.AccessibilityNodeInfo? {
 				if (node.text?.toString() == "Clear all") return node
 				for (index in 0 until node.childCount) {
@@ -1881,7 +1880,19 @@ class EpubStatisticsIntegrationTest {
 				}
 				return null
 			}
-			val clearAll = checkNotNull(findClearAll(shadeRoot)) { "Expanded notification shade exposes Clear all" }
+			// Android can show the button late, or leave it out until the shade is opened again.
+			var clearAllNode: android.view.accessibility.AccessibilityNodeInfo? = null
+			for (attempt in 0 until 60) {
+				clearAllNode = uiAutomation.rootInActiveWindow?.let(::findClearAll)
+				if (clearAllNode != null) break
+				if (attempt % 20 == 19) {
+					runShell("cmd statusbar collapse")
+					SystemClock.sleep(500L)
+					runShell("cmd statusbar expand-notifications")
+				}
+				SystemClock.sleep(100L)
+			}
+			val clearAll = checkNotNull(clearAllNode) { "Expanded notification shade exposes Clear all" }
 			assertTrue("Clear unrelated emulator notifications before production screenshot",
 				clearAll.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
 			val clearDeadline = SystemClock.elapsedRealtime() + TimeUnit.SECONDS.toMillis(5)

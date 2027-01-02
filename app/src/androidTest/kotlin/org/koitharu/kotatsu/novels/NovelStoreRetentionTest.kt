@@ -44,6 +44,25 @@ class NovelStoreRetentionTest {
 		cover.delete()
 	}
 
+	@Test fun aSavedIndexMatchesReadingTheBookAgainAndGoesWithTheBook() {
+		val incoming = File(context.cacheDir, "index-${System.nanoTime()}.epub")
+		writeEpub(incoming)
+		val first = NovelStore(context)
+		val item = first.import(Uri.fromFile(incoming))
+		assertEquals(item.book, first.index.book(item.id))
+		assertEquals(item.book, NovelStore(context).open(item.id).book)
+		// Android may clear the cache at any time.
+		File(context.cacheDir, "novel-index").deleteRecursively()
+		val fresh = NovelStore(context).open(item.id)
+		assertEquals(item.book, fresh.book)
+		assertEquals(listOf(2L), first.readableWordCounts(item))
+		assertEquals(listOf(2L), NovelStore(context).readableWordCounts(fresh))
+		assertTrue(first.delete(item.id))
+		assertEquals(null, first.index.book(item.id))
+		first.clearReadingState(item.id)
+		incoming.delete()
+	}
+
 	private fun writeEpub(file: File) {
 		ZipOutputStream(file.outputStream()).use { zip ->
 			fun entry(path: String, content: String) {

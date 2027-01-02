@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.graphics.BitmapFactory
 import org.json.JSONObject
+import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.novels.LnReaderBackup.read
 import java.io.File
 import java.security.DigestInputStream
@@ -19,6 +20,7 @@ internal class NovelStore(context: Context) {
 	private val context = context.applicationContext
 	private val books = File(this.context.filesDir, "novel-epubs").apply { mkdirs() }
 	private val metadata = ConcurrentHashMap<String, LocalBook>()
+	val index = EpubIndex(File(this.context.cacheDir, "novel-index"), BuildConfig.VERSION_CODE)
 	private val preferences = this.context.getSharedPreferences("novel-reading", Context.MODE_PRIVATE)
 
 	fun file(id: String): File {
@@ -47,7 +49,10 @@ internal class NovelStore(context: Context) {
 	fun open(id: String): LocalBook {
 		val archive = file(id)
 		require(archive.isFile)
-		return metadata[id] ?: LocalBook(id, ZipFile(archive).use(EpubParser::parse)).also { metadata[id] = it }
+		return metadata[id] ?: LocalBook(
+			id,
+			index.book(id) ?: ZipFile(archive).use(EpubParser::parse).also { index.saveBook(id, it) },
+		).also { metadata[id] = it }
 	}
 
 	fun import(uri: Uri): LocalBook {
@@ -131,6 +136,7 @@ internal class NovelStore(context: Context) {
 		val id = hash.digest().joinToString("") { "%02x".format(it) }
 		val destination = file(id)
 		check(destination.exists() || temporary.renameTo(destination))
+		index.saveBook(id, book)
 		return LocalBook(id, book).also {
 			metadata[id] = it
 		}
@@ -182,6 +188,7 @@ internal class NovelStore(context: Context) {
 		val archive = file(id)
 		if (archive.exists() && !archive.delete()) return false
 		metadata.remove(id)
+		index.delete(id)
 		// Keep the historical cover, progress, and bookmarks for the stable file hash.
 		return true
 	}
@@ -211,12 +218,17 @@ internal class NovelStore(context: Context) {
 
 	fun chapter(id: String) = preferences.getInt("$id.chapter", 0)
 
-	fun readableWordCounts(item: LocalBook): List<Long> = ZipFile(file(item.id)).use { archive ->
-		item.book.chapters.mapIndexed { index, chapter ->
-			val key = "${item.id}.$index.readingWords"
-			preferences.getLong(key, -1L).takeIf { it >= 0L } ?: EpubParser.readableWordCount(archive, chapter.path)
-				.also { preferences.edit().putLong(key, it).apply() }
-		}
+	fun readableWordCounts(item: LocalBook): List<Long> {
+		val keys = item.book.chapters.indices.map { "${item.id}.$it.readingWords" }
+		val saved = keys.map { preferences.getLong(it, -1L) }
+		if (saved.all { it >= 0L }) return saved
+		// One write for the whole book. Every write saves the complete reading state again.
+		val edit = preferences.edit()
+		return ZipFile(file(item.id)).use { archive ->
+			item.book.chapters.mapIndexed { index, chapter ->
+				saved[index].takeIf { it >= 0L } ?: EpubParser.readableWordCount(archive, chapter.path).also { edit.putLong(keys[index], it) }
+			}
+		}.also { edit.apply() }
 	}
 
 	fun remainingReadableWords(item: LocalBook, chapterIndex: Int, position: Float): Long {

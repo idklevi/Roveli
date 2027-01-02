@@ -389,7 +389,9 @@ class NovelReaderChapterHandoffTest {
 					scenario.onActivity { activity -> ready = activity.booleanField("documentReady") }
 					ready
 				}
-					scenario.onActivity { activity ->
+				// A late first frame can undo a scroll made within milliseconds of loading. The reader allows 350 ms for it.
+				SystemClock.sleep(400)
+				scenario.onActivity { activity ->
 					activity.viewBinding.text.scrollToFraction(.95f)
 					NovelReaderActivity::class.java.getDeclaredMethod("updateProgress")
 						.apply { isAccessible = true }.invoke(activity)

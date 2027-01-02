@@ -1,4 +1,15 @@
-# Roveli 1.1.1 — Build 2072
+# Roveli 1.1.2 — Build 2073
+
+## Improved
+
+- Long books open much faster. Roveli used to read the whole book before showing the page; now it shows the page first and remembers what it learned.
+- The app does less work and uses less memory when it starts, most noticeably with a large library.
+
+## Fixed
+
+- The Changelog page under Settings, About was stuck on version 1.0.0. It now shows the notes for every version.
+
+## Roveli 1.1.1 — Build 2072
 
 ## Fixed
 

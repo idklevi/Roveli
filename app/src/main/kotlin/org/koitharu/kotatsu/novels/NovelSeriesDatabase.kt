@@ -258,6 +258,8 @@ internal class NovelSeriesDatabase(context: Context, name: String = "novel-serie
 		}, SQLiteDatabase.CONFLICT_IGNORE)
 	}
 
+	fun recordAll(books: List<NovelStore.LocalBook>) = writableDatabase.transaction { books.forEach { record(it.id, it.book) } }
+
 	fun provenance(id: String, providerId: String?, sourceUrl: String?) {
 		writableDatabase.execSQL("UPDATE novel_metadata SET provider_id = COALESCE(?,provider_id), source_url = COALESCE(?,source_url) WHERE book = ?", arrayOf(providerId, sourceUrl, id))
 	}

@@ -33,6 +33,7 @@ import android.webkit.MimeTypeMap
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.core.network.webview.SafeWebViewClient
 import android.widget.Toast
 import androidx.core.text.HtmlCompat
@@ -98,7 +99,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 	private val searchHandler = Handler(Looper.getMainLooper())
 	private val runChapterSearch = Runnable { runChapterSearch(viewBinding.searchQuery.text.toString()) }
 	private var restorePosition = 0f
-	private lateinit var progressModel: NovelProgress
+	private var progressModel: NovelProgress? = null
 	private var controlsVisible = false
 	private var footerEnabled = true
 	private var chromeInk = android.graphics.Color.WHITE
@@ -309,7 +310,7 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 			return
 		}
 		lifecycleScope.launch {
-			val result = withContext(Dispatchers.IO) { runCatching { store.open(id).also { progressModel = novels.progressModel(it) } } }
+			val result = withContext(Dispatchers.IO) { runCatching { store.open(id) } }
 			result.onSuccess {
 				item = it
 				activeSince = 0L
@@ -338,6 +339,11 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 					store.readingLocator(id, initialChapter, item.book.chapters[initialChapter].path)
 				} else null
 				load(initialChapter, savedPosition ?: scroll?.div(10_000f), locator, isIncognito && savedPosition != null)
+				lifecycleScope.launch {
+					// A long book takes a while to measure the first time. Its text does not have to wait for that.
+					progressModel = runCatchingCancellable { novels.progressModel(item) }.getOrNull()
+					updateProgress()
+				}
 				lifecycleScope.launch {
 					repeatOnLifecycle(Lifecycle.State.STARTED) { speech.state.collect(::onSpeechChanged) }
 				}
@@ -1138,9 +1144,10 @@ class NovelReaderActivity : BaseActivity<ActivityNovelReaderBinding>() {
 		val fraction = viewBinding.text.readingFraction()
 		viewBinding.chapterScroll.fraction = fraction
 		viewBinding.chapterScroll.isEnabled = viewBinding.text.readingRange() > 0
-		val overall = progressModel.fraction(chapter, position())
-		viewBinding.bookProgress.text = getString(R.string.percent_string_pattern,
-			org.koitharu.kotatsu.list.domain.ReadingProgress.percentToString(overall, true))
+		viewBinding.bookProgress.text = progressModel?.let { model ->
+			getString(R.string.percent_string_pattern,
+				org.koitharu.kotatsu.list.domain.ReadingProgress.percentToString(model.fraction(chapter, position()), true))
+		}.orEmpty()
 		viewBinding.bookProgress.isVisible = store.settings().getBoolean("footerProgress", true)
 	}
 

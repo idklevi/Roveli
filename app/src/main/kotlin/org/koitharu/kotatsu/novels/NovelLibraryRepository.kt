@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.LocalMangaSource
 import org.koitharu.kotatsu.core.db.MangaDatabase
@@ -57,6 +58,7 @@ class NovelLibraryRepository @Inject constructor(
 	internal val store = NovelStore(context)
 	private val publishLock = Mutex()
 	private val historyLock = Mutex()
+	private val progressLock = Mutex()
 	private val progressModels = ConcurrentHashMap<String, NovelProgress>()
 	internal val series = NovelSeriesDatabase(context)
 
@@ -76,9 +78,16 @@ class NovelLibraryRepository @Inject constructor(
 	}
 
 	internal suspend fun progressModel(item: NovelStore.LocalBook): NovelProgress = withContext(Dispatchers.IO) {
-		progressModels.getOrPut(item.id) {
+		progressModels[item.id] ?: progressLock.withLock {
+			progressModels.getOrPut(item.id) { NovelProgress(chapterLengths(item)) }
+		}
+	}
+
+	/** Measuring a book means reading all of it, so the result is kept. */
+	private fun chapterLengths(item: NovelStore.LocalBook): List<Int> =
+		store.index.chapterLengths(item.id, item.book.chapters.size) ?: run {
 			ZipFile(store.file(item.id)).use { archive ->
-				NovelProgress(item.book.chapters.map { chapter ->
+				item.book.chapters.map { chapter ->
 					val entry = archive.getEntry(chapter.path)
 					if (entry == null || entry.size !in 1..8_388_608) 1 else {
 						runCatching {
@@ -87,10 +96,9 @@ class NovelLibraryRepository @Inject constructor(
 							Jsoup.parse(EpubMarkup.decode(bytes.toByteArray())).body().text().length
 						}.getOrDefault(1)
 					}
-				})
-			}
+				}
+			}.also { store.index.saveChapterLengths(item.id, it) }
 		}
-	}
 	private val favourites get() = favouritesProvider.get()
 
 	internal fun asManga(item: NovelStore.LocalBook, withDetails: Boolean): Manga {
@@ -98,7 +106,7 @@ class NovelLibraryRepository @Inject constructor(
 		val cover = store.cover(item)?.toUri()?.toString()
 		val book = item.book
 		return Manga(
-			id = "kotatsu:epub:${item.id}".longHashCode(),
+			id = mangaId(item.id),
 			title = book.title.ifBlank { context.getString(R.string.unknown) },
 			altTitles = emptySet(),
 			url = archive,
@@ -194,9 +202,12 @@ class NovelLibraryRepository @Inject constructor(
 	}
 
 	suspend fun migrate() = withContext(Dispatchers.IO) {
-		for (item in store.list()) {
-			series.record(item.id, item.book)
-			publish(item)
+		val books = store.list()
+		series.recordAll(books)
+		// Publishing again rewrites the library record of every book, so that is only done after an update.
+		val isUpdated = store.settings().getInt(PUBLISHED_VERSION, 0) != BuildConfig.VERSION_CODE
+		for (item in books) {
+			if (isUpdated || !isPublished(item)) publish(item)
 			val key = "${item.id}.weightedProgress"
 			if (!store.settings().getBoolean(key, false)) {
 				historyLock.withLock {
@@ -208,7 +219,11 @@ class NovelLibraryRepository @Inject constructor(
 				}
 			}
 		}
+		if (isUpdated) store.settings().edit().putInt(PUBLISHED_VERSION, BuildConfig.VERSION_CODE).apply()
 	}
+
+	private suspend fun isPublished(item: NovelStore.LocalBook) = store.settings().getBoolean("${item.id}.kotatsuPublished", false) &&
+		database.getLocalMangaIndexDao().findPath(mangaId(item.id)) != null
 
 	private suspend fun publish(item: NovelStore.LocalBook) = publishLock.withLock {
 		series.record(item.id, item.book)
@@ -309,6 +324,9 @@ class NovelLibraryRepository @Inject constructor(
 	}
 
 	companion object {
+		private const val PUBLISHED_VERSION = "publishedVersion"
+
+		fun mangaId(bookId: String): Long = "kotatsu:epub:$bookId".longHashCode()
 		fun chapterId(bookId: String, path: String): Long = "kotatsu:epub:$bookId:$path".longHashCode()
 	}
 }
